@@ -2,7 +2,7 @@
   "use strict";
   root.DoorRunner = root.DoorRunner || {};
 
-  var SAVE_KEY = "door_runner_save_v1";
+  var SAVE_KEY = "pati_firarda_save_v2";
   var STEP = 1 / 60;
 
   function loadProgress() {
@@ -43,6 +43,10 @@
     var DR = root.DoorRunner;
     var canvas = document.getElementById("gameCanvas");
     var ctx = canvas.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = DR.CONFIG.WIDTH * dpr;
+    canvas.height = DR.CONFIG.HEIGHT * dpr;
 
     // HUD Elements
     var lvlLabel = document.getElementById("lvl-label");
@@ -84,7 +88,8 @@
       paused: false,
       tick: 0,
       bannerTimer: 0,
-      isCurrentKeyBanked: false
+      isCurrentKeyBanked: false,
+      dpr: dpr
     };
 
     var input = {
@@ -135,19 +140,19 @@
 
       if (isSecretClear) {
         victoryEmoji.textContent = "👑";
-        victoryTitle.textContent = "MUZ KRALI: GERÇEK SON!";
-        victorySubtitle.textContent = "8 mor muzu toplayıp Kraliyet Meyvesi bölümünü de bitirdin!";
+        victoryTitle.textContent = "KRAL KEDİ: GERÇEK SON!";
+        victorySubtitle.textContent = "15 altın balığı toplayıp Krallık Kutusu'nu da fethettin!";
         vicSecretHint.textContent = "";
         btnPlaySecret.classList.add("hidden");
       } else {
-        victoryEmoji.textContent = "🍌";
-        victoryTitle.textContent = "SMOOTHIE OLMADAN KAÇTIN!";
-        victorySubtitle.textContent = "Tüm tuzakları atlatıp mutfaktan sağ çıktın!";
+        victoryEmoji.textContent = "🐱";
+        victoryTitle.textContent = "KUTUYA SAĞ SALİM ULAŞTIN!";
+        victorySubtitle.textContent = "Tüm tuzakları atlatıp sıcak karton kutuna kavuştun!";
         if (hasAllKeys) {
-          vicSecretHint.textContent = "✨ 8/8 Mor Muz tamam! Gizli Bölüm 9 açıldı!";
+          vicSecretHint.textContent = "✨ 15/15 Altın Balık tamam! Gizli Bölüm 16 açıldı!";
           btnPlaySecret.classList.remove("hidden");
         } else {
-          vicSecretHint.textContent = "Gizli Bölüm 9 (Kraliyet Meyvesi) için " + (DR.MAIN_LEVEL_COUNT - totalKeys) + " mor muz daha toplamalısın.";
+          vicSecretHint.textContent = "Gizli Bölüm 16 (Krallık Kutusu) için " + (DR.MAIN_LEVEL_COUNT - totalKeys) + " altın balık daha toplamalısın.";
           btnPlaySecret.classList.add("hidden");
         }
       }
@@ -178,9 +183,9 @@
           var top = document.createElement("div");
           top.className = "tile-top";
           var lbl = document.createElement("span");
-          lbl.textContent = isSecret ? "👑 Gizli Bölüm 9" : "Bölüm " + (idx + 1);
+          lbl.textContent = isSecret ? "👑 Gizli Bölüm 16" : "Bölüm " + (idx + 1);
           var icons = document.createElement("span");
-          icons.textContent = (completed ? "✅ " : "") + (isSecret ? (unlocked ? "🔓" : "🔒 8/8 🍌") : (hasKey ? "🍌" : ""));
+          icons.textContent = (completed ? "✅ " : "") + (isSecret ? (unlocked ? "🔓" : "🔒 15/15 🐟") : (hasKey ? "🐟" : ""));
           top.appendChild(lbl);
           top.appendChild(icons);
 

@@ -18,12 +18,7 @@
     return Math.max(min, Math.min(max, val));
   }
 
-  function emitPop(x, y, text, color) {
-    if (!text || !root.DoorRunner.Particles) return;
-    root.DoorRunner.Particles.emitFloatingText(x, y, text, color || "#ffe135");
-  }
-
-  function killPlayer(state, callbacks, customPop) {
+  function killPlayer(state, callbacks, withSplashes) {
     var player = state.player;
     if (player.dead) return;
 
@@ -35,19 +30,18 @@
     var cy = player.y + player.h * 0.5;
 
     if (root.DoorRunner.Particles) {
-      // Funny banana puree / peel burst
-      root.DoorRunner.Particles.emitBurst(cx, cy, "#ffe135", 12, 5.2, 5, 0.18);
-      root.DoorRunner.Particles.emitBurst(cx, cy, "#fff3b0", 8, 4.2, 4, 0.16);
-      root.DoorRunner.Particles.emitBurst(cx, cy, "#6f4518", 4, 3.6, 3.5, 0.2);
-
-      var pops = root.DoorRunner.DEATH_POPS || ["PÜRE!", "SMOOTHIE!"];
-      var popText = customPop || pops[Math.floor(Math.random() * pops.length)];
-      emitPop(cx, player.y - 6, popText, "#ff758f");
+      root.DoorRunner.Particles.emitBurst(cx, cy, "#ff9f43", 12, 5.2, 5, 0.18);
+      root.DoorRunner.Particles.emitBurst(cx, cy, "#fff3d6", 8, 4.2, 4, 0.16);
+      root.DoorRunner.Particles.emitBurst(cx, cy, "#ffffff", 4, 3.6, 3.5, 0.2);
+      if (withSplashes) {
+        root.DoorRunner.Particles.emitSplashes(cx, cy, 14);
+      }
+      root.DoorRunner.Particles.emitCatGhost(cx, cy - 4);
       root.DoorRunner.Particles.shake(6, 14);
     }
 
     if (root.DoorRunner.Audio) {
-      root.DoorRunner.Audio.playDeath();
+      root.DoorRunner.Audio.playDeath(!!withSplashes);
     }
     if (callbacks && callbacks.onDeath) {
       callbacks.onDeath();
@@ -70,6 +64,7 @@
           p.fallen = true;
           p.vy = Math.min(p.vy + 0.65, 14);
           p.curY += p.vy;
+          p.alpha = Math.max(0, p.alpha - 0.06);
         }
       } else if (p.type === "fake" && p.triggered) {
         p.alpha = Math.max(0, p.alpha - 0.08);
@@ -78,10 +73,8 @@
         var dy = p.y2 - p.y;
         var dist = Math.hypot(dx, dy);
         if (dist > 0) {
-          var stepX = (dx / dist) * p.speed * p.dir;
-          var stepY = (dy / dist) * p.speed * p.dir;
-          p.curX += stepX;
-          p.curY += stepY;
+          p.curX += (dx / dist) * p.speed * p.dir;
+          p.curY += (dy / dist) * p.speed * p.dir;
 
           var t = dx !== 0 ? (p.curX - p.x) / dx : (p.curY - p.y) / dy;
           if (t >= 1) {
@@ -98,7 +91,10 @@
         if (!p.triggered && player.x + player.w >= p.triggerX) {
           p.triggered = true;
           if (root.DoorRunner.Audio) root.DoorRunner.Audio.playTrap();
-          emitPop(p.curX + p.w * 0.5, p.curY - 10, p.popText || "KAYDI!", "#fca311");
+          if (root.DoorRunner.Particles) {
+            root.DoorRunner.Particles.emitDust(p.curX + 10, p.curY + 4, 1);
+            root.DoorRunner.Particles.emitDust(p.curX + p.w - 10, p.curY + 4, 1);
+          }
         }
         if (p.triggered) {
           var sdx = p.targetX - p.curX;
@@ -133,7 +129,6 @@
         4,
         0.1
       );
-      emitPop(p.curX + p.w * 0.5, p.curY - 6, p.popText || "SAHTE!", "#ff9f1c");
     }
     if (root.DoorRunner.Audio) root.DoorRunner.Audio.playFake();
   }
@@ -146,17 +141,20 @@
         w: root.DoorRunner.CONFIG.PLAYER_W,
         h: root.DoorRunner.CONFIG.PLAYER_H,
         vx: 0,
+        prevVx: 0,
         vy: 0,
         grounded: false,
         groundPlatform: null,
         coyoteTimer: 0,
         jumpBufferTimer: 0,
+        portalCooldown: 0,
         dead: false,
         deadTimer: 0,
         lookRight: true,
         expression: "normal",
         smugTimer: 0,
         blinkTimer: 120,
+        earTwitchTimer: 85,
         scaleX: 1,
         scaleY: 1,
         runCycle: 0,
@@ -183,6 +181,8 @@
         return;
       }
 
+      if (player.portalCooldown > 0) player.portalCooldown--;
+
       // 1. Update platforms and carry player if standing on a moving/sliding platform
       updatePlatforms(state);
       if (player.grounded && player.groundPlatform) {
@@ -197,6 +197,7 @@
         player.jumpBufferTimer--;
       }
 
+      player.prevVx = player.vx;
       var moveLeft = lvl.invert ? input.right : input.left;
       var moveRight = lvl.invert ? input.left : input.right;
 
@@ -208,6 +209,11 @@
         player.lookRight = true;
       } else {
         player.vx = 0;
+      }
+
+      if (player.grounded && player.prevVx * player.vx < 0 && particles) {
+        var skidY = lvl.gravityDir === 1 ? player.y + player.h : player.y;
+        particles.emitDust(player.x + player.w * 0.5, skidY, lvl.gravityDir);
       }
 
       // 3. Coyote time & Jump execution
@@ -251,6 +257,10 @@
             player.x = p.curX - player.w;
           } else if (player.vx < 0) {
             player.x = p.curX + p.w;
+          } else if (p.dx > 0) {
+            player.x = p.curX + p.w;
+          } else if (p.dx < 0) {
+            player.x = p.curX - player.w;
           }
         }
       }
@@ -296,7 +306,9 @@
           if (pf.type === "fall" && player.groundPlatform === pf && !pf.triggered) {
             pf.triggered = true;
             if (audio) audio.playTrap();
-            emitPop(pf.curX + pf.w * 0.5, pf.curY - 10, pf.popText || "HOP!", "#ffe135");
+            if (particles) {
+              particles.emitBurst(pf.curX + pf.w * 0.5, pf.curY + 4, "#a47148", 6, 2.4, 3.5, 0.14);
+            }
           }
         }
       }
@@ -314,11 +326,137 @@
       // 7. Out-of-bounds death
       if ((lvl.gravityDir === 1 && player.y > CFG.HEIGHT + 40) ||
           (lvl.gravityDir === -1 && player.y + player.h < -40)) {
-        killPlayer(state, callbacks);
+        killPlayer(state, callbacks, false);
         return;
       }
 
-      // 8. Gravity & Invert Triggers
+      // 8. Springs (Plush Cat Cushions)
+      for (var spIdx = 0; spIdx < lvl.springs.length; spIdx++) {
+        var spr = lvl.springs[spIdx];
+        if (spr.animTimer > 0) spr.animTimer--;
+        if (rectsOverlap(player.x, player.y, player.w, player.h, spr.x, spr.y, spr.w, spr.h)) {
+          if (player.vy * lvl.gravityDir >= 0) {
+            player.vy = spr.power * lvl.gravityDir;
+            player.grounded = false;
+            player.groundPlatform = null;
+            player.scaleX = 0.72;
+            player.scaleY = 1.3;
+            spr.animTimer = 14;
+            if (spr.trollWeak) spr.deflated = true;
+            if (audio) {
+              if (spr.trollWeak) audio.playSpringWeak();
+              else audio.playSpring();
+            }
+            if (particles) {
+              particles.emitDust(spr.x + spr.w * 0.5, spr.y, lvl.gravityDir);
+            }
+          }
+        }
+      }
+
+      // 9. Fake Checkpoints (Cat Feather-Wand Baits)
+      for (var cpIdx = 0; cpIdx < lvl.fakeCheckpoints.length; cpIdx++) {
+        var cp = lvl.fakeCheckpoints[cpIdx];
+        if (!cp.triggered && rectsOverlap(player.x, player.y, player.w, player.h, cp.x, cp.y, cp.w, cp.h)) {
+          cp.triggered = true;
+          if (audio) audio.playCheckpointTroll();
+          if (particles) {
+            particles.emitSplashes(cp.x + cp.w * 0.5, cp.y + 14, 14);
+          }
+          if (cp.effect === "explode") {
+            killPlayer(state, callbacks, true);
+            return;
+          } else if (cp.effect === "dropFloor") {
+            for (var fIdx = 0; fIdx < lvl.platforms.length; fIdx++) {
+              var fp = lvl.platforms[fIdx];
+              if (fp.type === "fall" && cp.x + cp.w > fp.curX && cp.x < fp.curX + fp.w) {
+                fp.triggered = true;
+              }
+            }
+          }
+        }
+      }
+
+      // 10. Falling Crushers (Heavy Book Stacks)
+      for (var crIdx = 0; crIdx < lvl.crushers.length; crIdx++) {
+        var cr = lvl.crushers[crIdx];
+        if (cr.state === "idle") {
+          if (cr.triggerRect && rectsOverlap(
+            player.x, player.y, player.w, player.h,
+            cr.triggerRect.x, cr.triggerRect.y, cr.triggerRect.w, cr.triggerRect.h
+          )) {
+            cr.state = "shaking";
+            cr.delayTimer = cr.delay;
+            if (audio) audio.playTrap();
+          }
+        } else if (cr.state === "shaking") {
+          cr.delayTimer--;
+          if (cr.delayTimer <= 0) {
+            cr.state = "falling";
+            cr.vy = 2;
+          }
+        } else if (cr.state === "falling") {
+          cr.vy = Math.min(cr.vy + 0.9, 13);
+          cr.curY += cr.vy;
+          if (cr.curY >= cr.maxY) {
+            cr.curY = cr.maxY;
+            cr.vy = 0;
+            cr.state = "waiting";
+            cr.waitTimer = 35;
+            if (audio) audio.playCrush();
+            if (particles) {
+              particles.shake(5, 10);
+              particles.emitDust(cr.x + 8, cr.curY + cr.h, 1);
+              particles.emitDust(cr.x + cr.w - 8, cr.curY + cr.h, 1);
+            }
+          }
+        } else if (cr.state === "waiting") {
+          cr.waitTimer--;
+          if (cr.waitTimer <= 0) {
+            cr.state = "returning";
+          }
+        } else if (cr.state === "returning") {
+          cr.curY -= 2.2;
+          if (cr.curY <= cr.y) {
+            cr.curY = cr.y;
+            cr.state = "idle";
+          }
+        }
+
+        if (rectsOverlap(player.x + 2, player.y + 2, player.w - 4, player.h - 4, cr.x, cr.curY, cr.w, cr.h)) {
+          if (cr.state === "falling") {
+            killPlayer(state, callbacks, false);
+            return;
+          }
+          if (player.x + player.w * 0.5 < cr.x + cr.w * 0.5) {
+            player.x = cr.x - player.w;
+          } else {
+            player.x = cr.x + cr.w;
+          }
+        }
+      }
+
+      // 11. Portals (Cat-Ear Yarn Portals)
+      for (var ptIdx = 0; ptIdx < lvl.portals.length; ptIdx++) {
+        var pt = lvl.portals[ptIdx];
+        if (player.portalCooldown <= 0 && rectsOverlap(player.x, player.y, player.w, player.h, pt.x, pt.y, pt.w, pt.h)) {
+          if (particles) {
+            particles.emitSparkleRing(pt.x + pt.w * 0.5, pt.y + pt.h * 0.5, pt.color, 10);
+          }
+          player.x = pt.targetX;
+          player.y = pt.targetY;
+          player.vx = 0;
+          player.vy = 0;
+          player.portalCooldown = 26;
+          if (audio) audio.playPortal();
+          if (particles) {
+            particles.emitSparkleRing(player.x + player.w * 0.5, player.y + player.h * 0.5, pt.color, 12);
+          }
+          break;
+        }
+      }
+
+      // 12. Gravity & Invert Triggers
       for (var g = 0; g < lvl.gravityTriggers.length; g++) {
         var gt = lvl.gravityTriggers[g];
         if (!gt.triggered && rectsOverlap(player.x, player.y, player.w, player.h, gt.x, gt.y, gt.w, gt.h)) {
@@ -326,7 +464,9 @@
           if (lvl.gravityDir !== gt.gravityDir) {
             lvl.gravityDir = gt.gravityDir;
             if (audio) audio.playGravity();
-            emitPop(player.x + player.w * 0.5, player.y, gt.popText || "UÇTUK!", "#4cc9f0");
+            if (particles) {
+              particles.emitSparkleRing(player.x + player.w * 0.5, player.y + player.h * 0.5, "#4cc9f0", 10);
+            }
           }
         }
       }
@@ -338,12 +478,14 @@
           if (lvl.invert !== it.invert) {
             lvl.invert = it.invert;
             if (audio) audio.playTrap();
-            emitPop(player.x + player.w * 0.5, player.y - 8, it.popText || "KARIŞTI!", "#d09eff");
+            if (particles) {
+              particles.emitSparkleRing(player.x + player.w * 0.5, player.y + player.h * 0.5, "#d09eff", 10);
+            }
           }
         }
       }
 
-      // 9. Spikes (including hidden pop-ups)
+      // 13. Spikes (4-directional Potted Cactus Thorns)
       for (var s = 0; s < lvl.spikes.length; s++) {
         var sp = lvl.spikes[s];
         if (sp.hidden && !sp.triggered && sp.triggerRect) {
@@ -354,31 +496,35 @@
           )) {
             sp.triggered = true;
             if (audio) audio.playTrap();
-            emitPop(sp.x + sp.w * 0.5, sp.targetY - 12, sp.popText || "SÜRPRİZ!", "#ff6b6b");
+            if (particles) {
+              particles.emitBurst(sp.targetX + sp.w * 0.5, sp.targetY + sp.h * 0.5, "#40916c", 7, 2.5, 3.5, 0.14);
+            }
           }
         }
 
-        if (sp.triggered && sp.curY !== sp.targetY) {
-          var diffY = sp.targetY - sp.curY;
-          if (Math.abs(diffY) <= 5) {
-            sp.curY = sp.targetY;
-          } else {
-            sp.curY += Math.sign(diffY) * 5;
+        if (sp.triggered) {
+          if (sp.curX !== sp.targetX) {
+            var diffX = sp.targetX - sp.curX;
+            sp.curX = Math.abs(diffX) <= 5 ? sp.targetX : sp.curX + Math.sign(diffX) * 5;
+          }
+          if (sp.curY !== sp.targetY) {
+            var diffY = sp.targetY - sp.curY;
+            sp.curY = Math.abs(diffY) <= 5 ? sp.targetY : sp.curY + Math.sign(diffY) * 5;
           }
         }
 
         if (!sp.hidden || sp.triggered) {
           if (rectsOverlap(
             player.x + 4, player.y + 4, player.w - 8, player.h - 8,
-            sp.x + 3, sp.curY + 4, Math.max(4, sp.w - 6), Math.max(4, sp.h - 4)
+            sp.curX + 3, sp.curY + 3, Math.max(4, sp.w - 6), Math.max(4, sp.h - 6)
           )) {
-            killPlayer(state, callbacks);
+            killPlayer(state, callbacks, false);
             return;
           }
         }
       }
 
-      // 10. Rotating Saws
+      // 14. Rotating Saws (Angry Robot Vacuums)
       for (var k = 0; k < lvl.saws.length; k++) {
         var saw = lvl.saws[k];
         saw.angle += 0.22;
@@ -386,7 +532,6 @@
         if (saw.ambush && !saw.triggered && player.x >= saw.triggerX) {
           saw.triggered = true;
           if (audio) audio.playTrap();
-          emitPop(saw.curX, saw.curY - 24, saw.popText || "BIÇAK!", "#ff6b6b");
         }
 
         if (saw.triggered) {
@@ -410,73 +555,83 @@
           }
         }
 
-        if (circleRectOverlap(saw.curX, saw.curY, Math.max(4, saw.r - 3), player.x, player.y, player.w, player.h)) {
-          killPlayer(state, callbacks);
+        if (saw.triggered && circleRectOverlap(saw.curX, saw.curY, Math.max(4, saw.r - 3), player.x, player.y, player.w, player.h)) {
+          killPlayer(state, callbacks, false);
           return;
         }
       }
 
-      // 11. Fake Doors
+      // 15. Fake Boxes (Spray-Bottle Trap!)
       for (var fdIdx = 0; fdIdx < lvl.fakeDoors.length; fdIdx++) {
         var fd = lvl.fakeDoors[fdIdx];
         if (!fd.triggered && rectsOverlap(player.x, player.y, player.w, player.h, fd.x, fd.y, fd.w, fd.h)) {
           fd.triggered = true;
           if (particles) {
-            particles.emitBurst(fd.x + fd.w * 0.5, fd.y + fd.h * 0.5, "#fca311", 16, 4.5, 5, 0.14);
+            particles.emitBurst(fd.x + fd.w * 0.5, fd.y + fd.h * 0.5, "#d49b63", 12, 4.5, 5, 0.14);
           }
-          killPlayer(state, callbacks, fd.popText || "YEDİN!");
+          killPlayer(state, callbacks, true);
           return;
         }
       }
 
-      // 12. Runaway Door & Exit Door
+      // 16. Hopping Runaway Box & Exit Box
       var door = lvl.door;
-      if (door.runAway && !door.hasRun && !door.running) {
+      if (door.waypoints && door.waypointIndex < door.waypoints.length && !door.running) {
+        var wp = door.waypoints[door.waypointIndex];
         var playerCenterX = player.x + player.w * 0.5;
         var doorCenterX = door.curX + door.w * 0.5;
-        if (Math.abs(playerCenterX - doorCenterX) < door.runAway.triggerDist &&
+        if (Math.abs(playerCenterX - doorCenterX) < wp.triggerDist &&
             Math.abs(player.y - door.curY) < 90) {
           door.running = true;
           door.hasRun = true;
+          door.startX = door.curX;
+          door.startY = door.curY;
           if (audio) audio.playDoorRun();
-          emitPop(door.curX + door.w * 0.5, door.curY - 12, door.runAway.popText || "KAÇTIM!", "#ffe135");
         }
       }
 
-      if (door.running && door.runAway) {
-        var ddx = door.runAway.targetX - door.curX;
-        var ddy = door.runAway.targetY - door.curY;
+      if (door.running && door.waypoints && door.waypointIndex < door.waypoints.length) {
+        var activeWp = door.waypoints[door.waypointIndex];
+        var ddx = activeWp.targetX - door.curX;
+        var ddy = activeWp.targetY - door.curY;
         var ddist = Math.hypot(ddx, ddy);
+        var totalDist = Math.hypot(activeWp.targetX - door.startX, activeWp.targetY - door.startY);
+        var traveled = Math.hypot(door.curX - door.startX, door.curY - door.startY);
+        var progress = totalDist > 0 ? Math.min(1, traveled / totalDist) : 1;
+
+        door.hopOffsetY = -Math.sin(progress * Math.PI) * 64;
         door.legPhase += 0.45;
-        if (state.tick % 4 === 0 && particles) {
+        if (state.tick % 4 === 0 && particles && progress < 0.15) {
           particles.emitDust(door.curX + door.w * 0.5, door.curY + door.h, 1);
         }
-        if (ddist <= door.runAway.speed) {
-          door.curX = door.runAway.targetX;
-          door.curY = door.runAway.targetY;
+
+        if (ddist <= activeWp.speed) {
+          door.curX = activeWp.targetX;
+          door.curY = activeWp.targetY;
+          door.hopOffsetY = 0;
           door.running = false;
+          door.waypointIndex++;
         } else {
-          door.curX += (ddx / ddist) * door.runAway.speed;
-          door.curY += (ddy / ddist) * door.runAway.speed;
+          door.curX += (ddx / ddist) * activeWp.speed;
+          door.curY += (ddy / ddist) * activeWp.speed;
         }
       }
 
-      if (rectsOverlap(player.x, player.y, player.w, player.h, door.curX + 4, door.curY + 4, door.w - 8, door.h - 4)) {
+      if (!door.running && rectsOverlap(player.x, player.y, player.w, player.h, door.curX + 4, door.curY + 4, door.w - 8, door.h - 4)) {
         if (callbacks && callbacks.onLevelClear) {
           callbacks.onLevelClear();
         }
         return;
       }
 
-      // 13. Purple Banana (Key) Collection
+      // 17. Golden Fish (Key) Collection
       if (lvl.key && !lvl.key.collected) {
         if (rectsOverlap(player.x, player.y, player.w, player.h, lvl.key.x - 2, lvl.key.y - 2, lvl.key.w + 4, lvl.key.h + 4)) {
           lvl.key.collected = true;
           player.smugTimer = 55;
           if (audio) audio.playKey();
           if (particles) {
-            particles.emitBurst(lvl.key.x + 10, lvl.key.y + 10, "#d09eff", 16, 4, 4, 0.08);
-            emitPop(lvl.key.x + 10, lvl.key.y - 8, "+🍌", "#e0aaff");
+            particles.emitSparkleRing(lvl.key.x + 10, lvl.key.y + 10, "#ffd166", 12);
           }
           if (callbacks && callbacks.onKeyCollected) {
             callbacks.onKeyCollected();
@@ -484,7 +639,7 @@
         }
       }
 
-      // 14. Squash & Stretch, Tilt, Run Cycle & Expressions
+      // 18. Squash & Stretch, Tilt, Run Cycle, Ear Twitch & Expressions
       player.scaleX += (1 - player.scaleX) * 0.22;
       player.scaleY += (1 - player.scaleY) * 0.22;
       player.tilt += (player.vx * 0.035 - player.tilt) * 0.22;
@@ -509,6 +664,11 @@
       player.blinkTimer--;
       if (player.blinkTimer <= -5) {
         player.blinkTimer = 110 + Math.floor(Math.random() * 90);
+      }
+
+      player.earTwitchTimer--;
+      if (player.earTwitchTimer <= -8) {
+        player.earTwitchTimer = 70 + Math.floor(Math.random() * 110);
       }
     }
   };

@@ -3,14 +3,14 @@
   root.DoorRunner = root.DoorRunner || {};
 
   var particles = [];
-  var floatingTexts = [];
+  var ghosts = [];
   var shakeIntensity = 0;
   var shakeDuration = 0;
 
   root.DoorRunner.Particles = {
     clear: function () {
       particles = [];
-      floatingTexts = [];
+      ghosts = [];
       shakeIntensity = 0;
       shakeDuration = 0;
     },
@@ -37,16 +37,60 @@
       for (var i = 0; i < n; i++) {
         var angle = Math.random() * Math.PI * 2;
         var mag = (0.35 + Math.random() * 0.85) * spd;
+        var life = 24 + Math.floor(Math.random() * 18);
         particles.push({
+          kind: "square",
           x: x,
           y: y,
           vx: Math.cos(angle) * mag,
           vy: Math.sin(angle) * mag - 0.8,
           size: sz * (0.6 + Math.random() * 0.7),
-          color: color || "#ff4d6d",
+          color: color || "#ff9f43",
           gravity: grav,
-          life: 24 + Math.floor(Math.random() * 18),
-          maxLife: 42
+          life: life,
+          maxLife: life
+        });
+      }
+    },
+
+    emitSplashes: function (x, y, count) {
+      var n = count || 14;
+      for (var i = 0; i < n; i++) {
+        var angle = -Math.PI + Math.random() * Math.PI * 1.4;
+        var mag = 2.2 + Math.random() * 4.2;
+        var life = 22 + Math.floor(Math.random() * 14);
+        particles.push({
+          kind: "drop",
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * mag,
+          vy: Math.sin(angle) * mag - 1.2,
+          size: 3 + Math.random() * 2.5,
+          color: i % 2 === 0 ? "#4cc9f0" : "#a5f3fc",
+          gravity: 0.22,
+          life: life,
+          maxLife: life
+        });
+      }
+    },
+
+    emitSparkleRing: function (x, y, color, count) {
+      var n = count || 12;
+      for (var i = 0; i < n; i++) {
+        var angle = (i / n) * Math.PI * 2 + Math.random() * 0.2;
+        var mag = 1.8 + Math.random() * 2.4;
+        var life = 24 + Math.floor(Math.random() * 12);
+        particles.push({
+          kind: "star",
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * mag,
+          vy: Math.sin(angle) * mag,
+          size: 4 + Math.random() * 2.5,
+          color: color || "#ffd166",
+          gravity: 0.02,
+          life: life,
+          maxLife: life
         });
       }
     },
@@ -54,7 +98,9 @@
     emitDust: function (x, y, dirY) {
       var dy = dirY || 1;
       for (var i = 0; i < 5; i++) {
+        var life = 14 + Math.floor(Math.random() * 8);
         particles.push({
+          kind: "square",
           x: x + (Math.random() * 12 - 6),
           y: y,
           vx: (Math.random() - 0.5) * 2.2,
@@ -62,21 +108,19 @@
           size: 3 + Math.random() * 2,
           color: "#9a9ab5",
           gravity: 0.04 * dy,
-          life: 14 + Math.floor(Math.random() * 8),
-          maxLife: 22
+          life: life,
+          maxLife: life
         });
       }
     },
 
-    emitFloatingText: function (x, y, text, color) {
-      floatingTexts.push({
+    emitCatGhost: function (x, y) {
+      ghosts.push({
         x: x,
         y: y,
-        text: text,
-        color: color || "#ffffff",
-        vy: -0.9,
-        life: 44,
-        maxLife: 44
+        phase: Math.random() * Math.PI * 2,
+        life: 36,
+        maxLife: 36
       });
     },
 
@@ -98,12 +142,13 @@
         }
       }
 
-      for (var j = floatingTexts.length - 1; j >= 0; j--) {
-        var ft = floatingTexts[j];
-        ft.y += ft.vy;
-        ft.life--;
-        if (ft.life <= 0) {
-          floatingTexts.splice(j, 1);
+      for (var g = ghosts.length - 1; g >= 0; g--) {
+        var gh = ghosts[g];
+        gh.y -= 1.25;
+        gh.phase += 0.18;
+        gh.life--;
+        if (gh.life <= 0) {
+          ghosts.splice(g, 1);
         }
       }
     },
@@ -115,19 +160,77 @@
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+
+        if (p.kind === "drop") {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.kind === "star") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.life * 0.12);
+          var r = p.size * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.4, -r * 0.4);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.4, r * 0.4);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.4, r * 0.4);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.4, -r * 0.4);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+        }
         ctx.restore();
       }
 
-      for (var j = 0; j < floatingTexts.length; j++) {
-        var ft = floatingTexts[j];
-        var textAlpha = Math.max(0, ft.life / ft.maxLife);
+      for (var g = 0; g < ghosts.length; g++) {
+        var gh = ghosts[g];
+        var gAlpha = Math.max(0, gh.life / gh.maxLife) * 0.78;
+        var gx = gh.x + Math.sin(gh.phase) * 4;
+        var gy = gh.y;
+
         ctx.save();
-        ctx.globalAlpha = textAlpha;
-        ctx.font = "bold 14px 'Segoe UI', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = gAlpha;
+        ctx.translate(gx, gy);
+
+        // Golden angel halo
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(0, -15, 7, 2.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Translucent white angel-cat silhouette
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(-7, -4);
+        ctx.lineTo(-8, -11);
+        ctx.lineTo(-2, -7);
+        ctx.lineTo(2, -7);
+        ctx.lineTo(8, -11);
+        ctx.lineTo(7, -4);
+        ctx.quadraticCurveTo(9, 4, 5, 9);
+        ctx.lineTo(2, 6);
+        ctx.lineTo(0, 9);
+        ctx.lineTo(-2, 6);
+        ctx.lineTo(-5, 9);
+        ctx.quadraticCurveTo(-9, 4, -7, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Closed peaceful eyes
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -2);
+        ctx.lineTo(-1, -2);
+        ctx.moveTo(1, -2);
+        ctx.lineTo(4, -2);
+        ctx.stroke();
+
         ctx.restore();
       }
     }
