@@ -16,17 +16,18 @@
   <main id="game-wrapper">
     <header id="ui-bar">
       <div class="hud-left">
-        <span class="badge" id="lvl-label">Bölüm 1/15</span>
+        <span class="badge" id="lvl-label">Bölüm 1/25</span>
         <span id="lvl-title">İlk Adım</span>
       </div>
       <div class="hud-right">
         <span class="stat-item" title="Kaybedilen Can">🐾 <strong id="death-count">0</strong></span>
-        <span class="stat-item key-stat" title="Toplanan Altın Balıklar">🐟 <strong id="key-count">0/15</strong></span>
+        <span class="stat-item key-stat" title="Toplanan Altın Balıklar">🐟 <strong id="key-count">0/25</strong></span>
         <span class="stat-item timer-stat" title="Süre">⏱️ <strong id="timer-display">00:00</strong></span>
         <div class="hud-actions">
           <button type="button" class="hud-btn" id="btn-levels" title="Bölüm Seç">☰</button>
           <button type="button" class="hud-btn" id="btn-restart" title="Tekrar Başlat (R)">↻</button>
           <button type="button" class="hud-btn" id="btn-mute" title="Ses Aç/Kapa (M)">🔊</button>
+          <button type="button" class="hud-btn" id="btn-fullscreen" title="Tam Ekran (F)">⛶</button>
         </div>
       </div>
     </header>
@@ -50,12 +51,12 @@
             </div>
             <div class="stat-box">
               <span class="stat-label">Altın Balık</span>
-              <span class="stat-value key-val" id="vic-keys">0/15</span>
+              <span class="stat-value key-val" id="vic-keys">0/25</span>
             </div>
           </div>
           <p id="vic-secret-hint" class="secret-hint"></p>
           <div class="modal-actions">
-            <button type="button" class="btn-primary btn-secret hidden" id="btn-play-secret">👑 Gizli Bölüm 16: Krallık Kutusu</button>
+            <button type="button" class="btn-primary btn-secret hidden" id="btn-play-secret">👑 Gizli Bölüm 26: Krallık Kutusu</button>
             <button type="button" class="btn-primary" id="btn-play-again">Baştan Oyna</button>
             <button type="button" class="btn-secondary" id="btn-vic-levels">Bölüm Seç</button>
           </div>

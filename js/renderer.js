@@ -869,11 +869,12 @@
     draw: function (ctx, state) {
       var CFG = root.DoorRunner.CONFIG;
       var lvl = state.level;
-      var dpr = state.dpr || 1;
+      var sx = state.scaleX || state.dpr || 1;
+      var sy = state.scaleY || state.dpr || 1;
       var shake = root.DoorRunner.Particles ? root.DoorRunner.Particles.getShakeOffset() : { x: 0, y: 0 };
 
       ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(sx, 0, 0, sy, 0, 0);
       ctx.clearRect(0, 0, CFG.WIDTH, CFG.HEIGHT);
       ctx.translate(shake.x, shake.y);
 
@@ -914,7 +915,7 @@
       ctx.restore();
 
       ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(sx, 0, 0, sy, 0, 0);
       drawBanner(ctx, state, CFG.WIDTH);
       ctx.restore();
     }

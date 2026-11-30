@@ -43,10 +43,6 @@
     var DR = root.DoorRunner;
     var canvas = document.getElementById("gameCanvas");
     var ctx = canvas.getContext("2d");
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    canvas.width = DR.CONFIG.WIDTH * dpr;
-    canvas.height = DR.CONFIG.HEIGHT * dpr;
 
     // HUD Elements
     var lvlLabel = document.getElementById("lvl-label");
@@ -58,6 +54,7 @@
     var btnLevels = document.getElementById("btn-levels");
     var btnRestart = document.getElementById("btn-restart");
     var btnMute = document.getElementById("btn-mute");
+    var btnFullscreen = document.getElementById("btn-fullscreen");
 
     // Overlays
     var overlayVictory = document.getElementById("overlay-victory");
@@ -89,7 +86,9 @@
       tick: 0,
       bannerTimer: 0,
       isCurrentKeyBanked: false,
-      dpr: dpr
+      dpr: 1,
+      scaleX: 1,
+      scaleY: 1
     };
 
     var input = {
@@ -98,6 +97,44 @@
       jumpHeld: false,
       jumpJustPressed: false
     };
+
+    function resizeCanvas() {
+      var rect = canvas.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var targetW = Math.max(DR.CONFIG.WIDTH, Math.round(rect.width * dpr));
+      var targetH = Math.max(DR.CONFIG.HEIGHT, Math.round(rect.height * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      state.dpr = dpr;
+      state.scaleX = canvas.width / DR.CONFIG.WIDTH;
+      state.scaleY = canvas.height / DR.CONFIG.HEIGHT;
+    }
+
+    function updateFullscreenBtn() {
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      btnFullscreen.textContent = isFs ? "🗗" : "⛶";
+      btnFullscreen.title = isFs ? "Tam Ekrandan Çık (F)" : "Tam Ekran (F)";
+    }
+
+    function toggleFullscreen() {
+      var docEl = document.documentElement;
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFs) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(function () {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
 
     function updateHud() {
       var lvl = state.level;
@@ -137,11 +174,12 @@
 
       var totalKeys = progress.bankedKeys.length;
       var hasAllKeys = totalKeys >= DR.MAIN_LEVEL_COUNT;
+      var secretNum = DR.MAIN_LEVEL_COUNT + 1;
 
       if (isSecretClear) {
         victoryEmoji.textContent = "👑";
         victoryTitle.textContent = "KRAL KEDİ: GERÇEK SON!";
-        victorySubtitle.textContent = "15 altın balığı toplayıp Krallık Kutusu'nu da fethettin!";
+        victorySubtitle.textContent = DR.MAIN_LEVEL_COUNT + " altın balığı toplayıp Krallık Kutusu'nu da fethettin!";
         vicSecretHint.textContent = "";
         btnPlaySecret.classList.add("hidden");
       } else {
@@ -149,10 +187,10 @@
         victoryTitle.textContent = "KUTUYA SAĞ SALİM ULAŞTIN!";
         victorySubtitle.textContent = "Tüm tuzakları atlatıp sıcak karton kutuna kavuştun!";
         if (hasAllKeys) {
-          vicSecretHint.textContent = "✨ 15/15 Altın Balık tamam! Gizli Bölüm 16 açıldı!";
+          vicSecretHint.textContent = "✨ " + DR.MAIN_LEVEL_COUNT + "/" + DR.MAIN_LEVEL_COUNT + " Altın Balık tamam! Gizli Bölüm " + secretNum + " açıldı!";
           btnPlaySecret.classList.remove("hidden");
         } else {
-          vicSecretHint.textContent = "Gizli Bölüm 16 (Krallık Kutusu) için " + (DR.MAIN_LEVEL_COUNT - totalKeys) + " altın balık daha toplamalısın.";
+          vicSecretHint.textContent = "Gizli Bölüm " + secretNum + " (Krallık Kutusu) için " + (DR.MAIN_LEVEL_COUNT - totalKeys) + " altın balık daha toplamalısın.";
           btnPlaySecret.classList.add("hidden");
         }
       }
@@ -166,6 +204,7 @@
     function renderLevelsGrid() {
       levelsGrid.innerHTML = "";
       var totalKeys = progress.bankedKeys.length;
+      var secretNum = DR.MAIN_LEVEL_COUNT + 1;
 
       for (var i = 0; i < DR.LEVEL_BLUEPRINTS.length; i++) {
         (function (idx) {
@@ -183,9 +222,9 @@
           var top = document.createElement("div");
           top.className = "tile-top";
           var lbl = document.createElement("span");
-          lbl.textContent = isSecret ? "👑 Gizli Bölüm 16" : "Bölüm " + (idx + 1);
+          lbl.textContent = isSecret ? "👑 Gizli Bölüm " + secretNum : "Bölüm " + (idx + 1);
           var icons = document.createElement("span");
-          icons.textContent = (completed ? "✅ " : "") + (isSecret ? (unlocked ? "🔓" : "🔒 15/15 🐟") : (hasKey ? "🐟" : ""));
+          icons.textContent = (completed ? "✅ " : "") + (isSecret ? (unlocked ? "🔓" : "🔒 " + DR.MAIN_LEVEL_COUNT + "/" + DR.MAIN_LEVEL_COUNT + " 🐟") : (hasKey ? "🐟" : ""));
           top.appendChild(lbl);
           top.appendChild(icons);
 
@@ -280,6 +319,8 @@
       } else if (e.code === "KeyM") {
         DR.Audio.toggleMute();
         updateHud();
+      } else if (e.code === "KeyF") {
+        toggleFullscreen();
       } else if (e.code === "Escape") {
         if (!overlayLevels.classList.contains("hidden")) {
           closeLevelsModal();
@@ -297,6 +338,16 @@
       input.left = false;
       input.right = false;
       input.jumpHeld = false;
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("fullscreenchange", function () {
+      updateFullscreenBtn();
+      resizeCanvas();
+    });
+    document.addEventListener("webkitfullscreenchange", function () {
+      updateFullscreenBtn();
+      resizeCanvas();
     });
 
     // Touch & Pointer Controls
@@ -343,6 +394,7 @@
       DR.Audio.toggleMute();
       updateHud();
     });
+    btnFullscreen.addEventListener("click", toggleFullscreen);
 
     btnCloseLevels.addEventListener("click", closeLevelsModal);
     btnCloseLevelsFooter.addEventListener("click", closeLevelsModal);
@@ -406,6 +458,8 @@
       requestAnimationFrame(loop);
     }
 
+    resizeCanvas();
+    updateFullscreenBtn();
     loadLevel(0);
     requestAnimationFrame(loop);
   });
