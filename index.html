@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Door Runner — Muz Firarda!</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</head>
+<body>
+  <main id="game-wrapper">
+    <header id="ui-bar">
+      <div class="hud-left">
+        <span class="badge" id="lvl-label">Bölüm 1/8</span>
+        <span id="lvl-title">İlk Adım</span>
+      </div>
+      <div class="hud-right">
+        <span class="stat-item" title="Smoothie (Ölüm)">🥤 <strong id="death-count">0</strong></span>
+        <span class="stat-item key-stat" title="Toplanan Mor Muzlar">🍌 <strong id="key-count">0/8</strong></span>
+        <span class="stat-item timer-stat" title="Süre">⏱️ <strong id="timer-display">00:00</strong></span>
+        <div class="hud-actions">
+          <button type="button" class="hud-btn" id="btn-levels" title="Bölüm Seç">☰</button>
+          <button type="button" class="hud-btn" id="btn-restart" title="Tekrar Başlat (R)">↻</button>
+          <button type="button" class="hud-btn" id="btn-mute" title="Ses Aç/Kapa (M)">🔊</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="game-container">
+      <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+      <div id="overlay-victory" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="modal-card victory-card">
+          <div class="modal-emoji" id="victory-emoji">🍌</div>
+          <h2 id="victory-title">SMOOTHIE OLMADAN KAÇTIN!</h2>
+          <p id="victory-subtitle">Tüm tuzakları atlatıp mutfaktan sağ çıktın!</p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Smoothie</span>
+              <span class="stat-value death-val" id="vic-deaths">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Süre</span>
+              <span class="stat-value time-val" id="vic-time">00:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Mor Muz</span>
+              <span class="stat-value key-val" id="vic-keys">0/8</span>
+            </div>
+          </div>
+          <p id="vic-secret-hint" class="secret-hint"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary btn-secret hidden" id="btn-play-secret">👑 Gizli Bölüm 9: Kraliyet Meyvesi</button>
+            <button type="button" class="btn-primary" id="btn-play-again">Baştan Oyna</button>
+            <button type="button" class="btn-secondary" id="btn-vic-levels">Bölüm Seç</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="overlay-levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+        <div class="modal-card levels-card">
+          <div class="modal-header">
+            <h2 id="levels-title">Bölüm Seçimi</h2>
+            <button type="button" class="hud-btn" id="btn-close-levels" aria-label="Kapat">✕</button>
+          </div>
+          <div id="levels-grid" class="levels-grid"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn-danger-ghost" id="btn-reset-progress">İlerlemeyi Sıfırla</button>
+            <button type="button" class="btn-secondary" id="btn-close-levels-footer">Kapat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="touch-controls">
+      <div class="touch-dpad">
+        <button type="button" class="touch-btn" id="btn-left" aria-label="Sola Git">◀</button>
+        <button type="button" class="touch-btn" id="btn-right" aria-label="Sağa Git">▶</button>
+      </div>
+      <button type="button" class="touch-btn touch-jump" id="btn-jump" aria-label="Zıpla">▲</button>
+    </div>
+  </main>
+</body>
+</html>
