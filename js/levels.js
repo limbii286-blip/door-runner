@@ -220,27 +220,27 @@
       platforms: [
         { x: 0, y: 350, w: 220, h: 50, type: "solid" },
         { x: 290, y: 350, w: 210, h: 50, type: "solid" },
-        { x: 345, y: 274, w: 85, h: 16, type: "solid" },
-        { x: 465, y: 180, w: 28, h: 110, type: "solid" },
+        { x: 370, y: 274, w: 65, h: 16, type: "solid" },
+        { x: 490, y: 170, w: 26, h: 115, type: "solid" },
         { x: 550, y: 350, w: 50, h: 50, type: "solid" },
         { x: 600, y: 350, w: 80, h: 50, type: "fall", delay: 3 },
         { x: 680, y: 350, w: 120, h: 50, type: "solid" }
       ],
       fakeCheckpoints: [
-        { x: 382, y: 306, w: 24, h: 44, effect: "explode" },
+        { x: 325, y: 306, w: 24, h: 44, effect: "explode" },
         { x: 632, y: 306, w: 24, h: 44, effect: "dropFloor" }
       ],
       spikes: [
         {
-          x: 441, y: 222, w: 24, h: 36, dir: "left", hidden: true,
-          triggerRect: { x: 375, y: 195, w: 66, h: 85 }
+          x: 466, y: 212, w: 24, h: 36, dir: "left", hidden: true,
+          triggerRect: { x: 395, y: 185, w: 68, h: 85 }
         },
         { x: 220, y: 384, w: 70, h: 16, dir: "up" },
         { x: 500, y: 384, w: 50, h: 16, dir: "up" },
         { x: 600, y: 384, w: 80, h: 16, dir: "up" }
       ],
       door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 376, y: 224 }
+      key: { x: 392, y: 224 }
     },
     // Bölüm 10
     {
@@ -276,13 +276,13 @@
       ],
       portals: [
         { x: 168, y: 298, w: 28, h: 48, targetX: 60, targetY: 120, color: "#4cc9f0" },
-        { x: 432, y: 113, w: 28, h: 48, targetX: 48, targetY: 314, color: "#f72585" },
+        { x: 422, y: 121, w: 26, h: 44, targetX: 48, targetY: 314, color: "#f72585" },
         { x: 412, y: 258, w: 28, h: 48, targetX: 560, targetY: 120, color: "#52b788" }
       ],
       spikes: [
         {
-          x: 382, y: 141, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 332, y: 90, w: 48, h: 75 }
+          x: 356, y: 141, w: 30, h: 24, dir: "up", hidden: true,
+          triggerRect: { x: 322, y: 90, w: 36, h: 75 }
         },
         { x: 220, y: 384, w: 580, h: 16, dir: "up" }
       ],
