@@ -55,6 +55,18 @@
     var btnRestart = document.getElementById("btn-restart");
     var btnMute = document.getElementById("btn-mute");
     var btnFullscreen = document.getElementById("btn-fullscreen");
+    var btnRotateHint = document.getElementById("btn-rotate-hint");
+
+    var canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    if (!canFullscreen) {
+      if (btnFullscreen) btnFullscreen.classList.add("hidden");
+      if (btnRotateHint) {
+        btnRotateHint.classList.add("passive-hint");
+        btnRotateHint.textContent = "📱 Daha büyük ekran için telefonu yan çevir";
+      }
+    } else if (btnRotateHint) {
+      btnRotateHint.addEventListener("click", toggleFullscreen);
+    }
 
     // Overlays
     var overlayVictory = document.getElementById("overlay-victory");
@@ -118,16 +130,29 @@
       btnFullscreen.title = isFs ? "Tam Ekrandan Çık (F)" : "Tam Ekran (F)";
     }
 
+    function tryLockLandscape() {
+      var isTouchOrNarrow = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || window.innerWidth <= 900;
+      if (isTouchOrNarrow && screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(function () {});
+      }
+    }
+
     function toggleFullscreen() {
       var docEl = document.documentElement;
       var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
       if (!isFs) {
         if (docEl.requestFullscreen) {
-          docEl.requestFullscreen().catch(function () {});
+          docEl.requestFullscreen().then(tryLockLandscape).catch(function () {});
         } else if (docEl.webkitRequestFullscreen) {
           docEl.webkitRequestFullscreen();
+          tryLockLandscape();
         }
       } else {
+        if (screen.orientation && screen.orientation.unlock) {
+          try {
+            screen.orientation.unlock();
+          } catch (e) {}
+        }
         if (document.exitFullscreen) {
           document.exitFullscreen().catch(function () {});
         } else if (document.webkitExitFullscreen) {
@@ -340,56 +365,172 @@
       if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") input.jumpHeld = false;
     });
 
-    window.addEventListener("blur", function () {
-      input.left = false;
-      input.right = false;
-      input.jumpHeld = false;
-    });
+    function scheduleResize() {
+      resizeCanvas();
+      setTimeout(resizeCanvas, 150);
+    }
 
     window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("orientationchange", scheduleResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", resizeCanvas);
+    }
     document.addEventListener("fullscreenchange", function () {
       updateFullscreenBtn();
-      resizeCanvas();
+      scheduleResize();
     });
     document.addEventListener("webkitfullscreenchange", function () {
       updateFullscreenBtn();
-      resizeCanvas();
+      scheduleResize();
     });
 
-    // Touch & Pointer Controls
-    function bindTouchButton(id, keyName) {
-      var btn = document.getElementById(id);
-      if (!btn) return;
-      var press = function (e) {
-        e.preventDefault();
-        btn.classList.add("pressed");
-        if (keyName === "jump") {
-          if (!input.jumpHeld) input.jumpJustPressed = true;
-          input.jumpHeld = true;
-        } else {
-          input[keyName] = true;
-        }
-      };
-      var release = function (e) {
-        e.preventDefault();
-        btn.classList.remove("pressed");
-        if (keyName === "jump") {
-          input.jumpHeld = false;
-        } else {
-          input[keyName] = false;
-        }
-      };
-      btn.addEventListener("touchstart", press, { passive: false });
-      btn.addEventListener("touchend", release, { passive: false });
-      btn.addEventListener("touchcancel", release, { passive: false });
-      btn.addEventListener("mousedown", press);
-      btn.addEventListener("mouseup", release);
-      btn.addEventListener("mouseleave", release);
+    function unlockAudioOnce() {
+      if (DR.Audio && DR.Audio.unlock) DR.Audio.unlock();
+    }
+    window.addEventListener("touchstart", unlockAudioOnce, { once: true, passive: true });
+    window.addEventListener("pointerdown", unlockAudioOnce, { once: true, passive: true });
+
+    // Multi-Touch Thumb-Slide D-Pad + Independent Jump Controller
+    var touchDpad = document.getElementById("touch-dpad");
+    var btnLeft = document.getElementById("btn-left");
+    var btnRight = document.getElementById("btn-right");
+    var btnJump = document.getElementById("btn-jump");
+
+    var dpadTouchId = null;
+    var dpadMouseDown = false;
+    var jumpTouchId = null;
+
+    function setDpadDir(dir) {
+      input.left = dir === -1;
+      input.right = dir === 1;
+      if (btnLeft) btnLeft.classList.toggle("pressed", dir === -1);
+      if (btnRight) btnRight.classList.toggle("pressed", dir === 1);
+      if (touchDpad) touchDpad.classList.toggle("active", dir !== 0);
     }
 
-    bindTouchButton("btn-left", "left");
-    bindTouchButton("btn-right", "right");
-    bindTouchButton("btn-jump", "jump");
+    function updateDpadFromX(clientX) {
+      if (!touchDpad) return;
+      var rect = touchDpad.getBoundingClientRect();
+      setDpadDir(clientX < rect.left + rect.width / 2 ? -1 : 1);
+    }
+
+    function findTouchById(touchList, id) {
+      if (id === null || !touchList) return null;
+      for (var i = 0; i < touchList.length; i++) {
+        if (touchList[i].identifier === id) return touchList[i];
+      }
+      return null;
+    }
+
+    if (touchDpad) {
+      touchDpad.addEventListener("touchstart", function (e) {
+        e.preventDefault();
+        if (dpadTouchId === null && e.changedTouches.length > 0) {
+          var t = e.changedTouches[0];
+          dpadTouchId = t.identifier;
+          updateDpadFromX(t.clientX);
+        }
+      }, { passive: false });
+
+      touchDpad.addEventListener("touchmove", function (e) {
+        e.preventDefault();
+        var t = findTouchById(e.touches, dpadTouchId);
+        if (t) updateDpadFromX(t.clientX);
+      }, { passive: false });
+
+      var handleDpadTouchEnd = function (e) {
+        e.preventDefault();
+        if (findTouchById(e.changedTouches, dpadTouchId)) {
+          if (e.targetTouches && e.targetTouches.length > 0) {
+            var nextT = e.targetTouches[0];
+            dpadTouchId = nextT.identifier;
+            updateDpadFromX(nextT.clientX);
+          } else {
+            dpadTouchId = null;
+            setDpadDir(0);
+          }
+        }
+      };
+
+      touchDpad.addEventListener("touchend", handleDpadTouchEnd, { passive: false });
+      touchDpad.addEventListener("touchcancel", handleDpadTouchEnd, { passive: false });
+
+      touchDpad.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        dpadMouseDown = true;
+        updateDpadFromX(e.clientX);
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (dpadMouseDown) updateDpadFromX(e.clientX);
+      });
+
+      window.addEventListener("mouseup", function () {
+        if (dpadMouseDown) {
+          dpadMouseDown = false;
+          setDpadDir(0);
+        }
+      });
+    }
+
+    if (btnJump) {
+      var pressJump = function () {
+        if (!input.jumpHeld) input.jumpJustPressed = true;
+        input.jumpHeld = true;
+        btnJump.classList.add("pressed");
+      };
+
+      var releaseJump = function () {
+        input.jumpHeld = false;
+        btnJump.classList.remove("pressed");
+      };
+
+      btnJump.addEventListener("touchstart", function (e) {
+        e.preventDefault();
+        if (jumpTouchId === null && e.changedTouches.length > 0) {
+          jumpTouchId = e.changedTouches[0].identifier;
+          pressJump();
+        }
+      }, { passive: false });
+
+      var handleJumpTouchEnd = function (e) {
+        e.preventDefault();
+        if (!e.targetTouches || e.targetTouches.length === 0) {
+          jumpTouchId = null;
+          releaseJump();
+        }
+      };
+
+      btnJump.addEventListener("touchend", handleJumpTouchEnd, { passive: false });
+      btnJump.addEventListener("touchcancel", handleJumpTouchEnd, { passive: false });
+
+      btnJump.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        pressJump();
+      });
+      btnJump.addEventListener("mouseup", function (e) {
+        e.preventDefault();
+        releaseJump();
+      });
+      btnJump.addEventListener("mouseleave", function () {
+        if (jumpTouchId === null) releaseJump();
+      });
+    }
+
+    function resetAllInputs() {
+      dpadTouchId = null;
+      dpadMouseDown = false;
+      jumpTouchId = null;
+      setDpadDir(0);
+      input.jumpHeld = false;
+      input.jumpJustPressed = false;
+      if (btnJump) btnJump.classList.remove("pressed");
+    }
+
+    window.addEventListener("blur", resetAllInputs);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) resetAllInputs();
+    });
 
     // HUD & Modal Buttons
     btnLevels.addEventListener("click", openLevelsModal);

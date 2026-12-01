@@ -22,6 +22,7 @@
   var POOLS = {};
   var POOL_SIZE = 2;
   var deathToggle = 0;
+  var unlocked = false;
 
   function initSamplePools() {
     if (typeof Audio !== "function") return;
@@ -70,6 +71,37 @@
   function noop() {}
 
   root.DoorRunner.Audio = {
+    unlock: function () {
+      if (unlocked) return;
+      unlocked = true;
+      for (var key in POOLS) {
+        if (!Object.prototype.hasOwnProperty.call(POOLS, key)) continue;
+        var items = POOLS[key].items;
+        for (var i = 0; i < items.length; i++) {
+          (function (a) {
+            try {
+              a.muted = true;
+              var p = a.play();
+              if (p && typeof p.then === "function") {
+                p.then(function () {
+                  a.pause();
+                  a.currentTime = 0;
+                  a.muted = false;
+                }).catch(function () {
+                  a.muted = false;
+                });
+              } else {
+                a.pause();
+                a.currentTime = 0;
+                a.muted = false;
+              }
+            } catch (e) {
+              a.muted = false;
+            }
+          })(items[i]);
+        }
+      }
+    },
     isMuted: function () {
       return muted;
     },

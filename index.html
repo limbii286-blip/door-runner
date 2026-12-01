@@ -2,7 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0e18">
   <title>Pati Firarda — Door Runner</title>
   <link rel="stylesheet" href="css/style.css">
   <script defer src="js/audio.js"></script>
@@ -79,11 +83,14 @@
     </div>
 
     <div id="touch-controls">
-      <div class="touch-dpad">
-        <button type="button" class="touch-btn" id="btn-left" aria-label="Sola Git">◀</button>
-        <button type="button" class="touch-btn" id="btn-right" aria-label="Sağa Git">▶</button>
+      <button type="button" id="btn-rotate-hint" class="rotate-hint">📱 Yatay Tam Ekran Modu</button>
+      <div class="touch-deck-row">
+        <div class="touch-dpad" id="touch-dpad" role="group" aria-label="Yön Tuşları">
+          <button type="button" class="touch-btn" id="btn-left" aria-label="Sola Git">◀</button>
+          <button type="button" class="touch-btn" id="btn-right" aria-label="Sağa Git">▶</button>
+        </div>
+        <button type="button" class="touch-btn touch-jump" id="btn-jump" aria-label="Zıpla">▲</button>
       </div>
-      <button type="button" class="touch-btn touch-jump" id="btn-jump" aria-label="Zıpla">▲</button>
     </div>
   </main>
 </body>
