@@ -42,7 +42,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     var DR = root.DoorRunner;
     var canvas = document.getElementById("gameCanvas");
-    var ctx = canvas.getContext("2d");
+    var ctx = canvas.getContext("2d", { alpha: false });
 
     // HUD Elements
     var lvlLabel = document.getElementById("lvl-label");
@@ -113,8 +113,8 @@
     function resizeCanvas() {
       var rect = canvas.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var targetW = Math.max(DR.CONFIG.WIDTH, Math.round(rect.width * dpr));
-      var targetH = Math.max(DR.CONFIG.HEIGHT, Math.round(rect.height * dpr));
+      var targetW = Math.min(1600, Math.max(DR.CONFIG.WIDTH, Math.round(rect.width * dpr)));
+      var targetH = Math.min(800, Math.max(DR.CONFIG.HEIGHT, Math.round(rect.height * dpr)));
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
@@ -574,14 +574,20 @@
       loadLevel(DR.MAIN_LEVEL_COUNT);
     });
 
-    // Fixed-timestep 60Hz Loop
-    var lastTime = performance.now();
+    // Fixed-timestep 60Hz Loop with sub-frame interpolation
+    var lastTime = null;
     var accumulator = 0;
     var lastShownSec = -1;
 
     function loop(now) {
-      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      if (lastTime === null) lastTime = now;
+      var dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
+
+      // Snap minor ~60Hz rAF timer jitter to prevent 0-step / 2-step micro-stutter
+      if (Math.abs(dt - STEP) < 0.0015) {
+        dt = STEP;
+      }
 
       if (!state.paused) {
         accumulator += dt;
@@ -593,15 +599,21 @@
           timerDisplay.textContent = formatTime(state.elapsedSeconds);
         }
 
-        while (accumulator >= STEP) {
+        var steps = 0;
+        while (accumulator >= STEP && steps < 4) {
           DR.Physics.updateStep(state, input, callbacks);
           input.jumpJustPressed = false;
           if (state.bannerTimer > 0) state.bannerTimer--;
           accumulator -= STEP;
+          steps++;
+        }
+        if (steps === 4 && accumulator >= STEP) {
+          accumulator = 0;
         }
       }
 
-      DR.Renderer.draw(ctx, state);
+      var alpha = state.paused ? 1 : (accumulator / STEP);
+      DR.Renderer.draw(ctx, state, alpha);
       requestAnimationFrame(loop);
     }
 

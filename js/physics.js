@@ -161,11 +161,56 @@
     }
   }
 
+  function snapshotPrevPositions(state) {
+    var lvl = state.level;
+    var player = state.player;
+    player.prevX = player.x;
+    player.prevY = player.y;
+
+    for (var i = 0; i < lvl.platforms.length; i++) {
+      var pf = lvl.platforms[i];
+      pf.prevX = pf.curX;
+      pf.prevY = pf.curY;
+    }
+    for (var s = 0; s < lvl.spikes.length; s++) {
+      var sp = lvl.spikes[s];
+      sp.prevX = sp.curX;
+      sp.prevY = sp.curY;
+    }
+    for (var k = 0; k < lvl.saws.length; k++) {
+      var saw = lvl.saws[k];
+      saw.prevX = saw.curX;
+      saw.prevY = saw.curY;
+      saw.prevAngle = saw.angle;
+    }
+    if (lvl.crushers) {
+      for (var crIdx = 0; crIdx < lvl.crushers.length; crIdx++) {
+        var cr = lvl.crushers[crIdx];
+        cr.prevY = cr.curY;
+      }
+    }
+    if (lvl.rollers) {
+      for (var rIdx = 0; rIdx < lvl.rollers.length; rIdx++) {
+        var rl = lvl.rollers[rIdx];
+        rl.prevX = rl.curX;
+        rl.prevY = rl.curY;
+        rl.prevAngle = rl.angle;
+      }
+    }
+    if (lvl.door) {
+      lvl.door.prevX = lvl.door.curX;
+      lvl.door.prevY = lvl.door.curY;
+      lvl.door.prevHopOffsetY = lvl.door.hopOffsetY;
+    }
+  }
+
   root.DoorRunner.Physics = {
     createPlayer: function (spawn) {
       return {
         x: spawn.x,
         y: spawn.y,
+        prevX: spawn.x,
+        prevY: spawn.y,
         w: root.DoorRunner.CONFIG.PLAYER_W,
         h: root.DoorRunner.CONFIG.PLAYER_H,
         vx: 0,
@@ -201,6 +246,7 @@
       var audio = root.DoorRunner.Audio;
 
       state.tick++;
+      snapshotPrevPositions(state);
 
       if (particles) particles.update();
 
@@ -619,6 +665,8 @@
           }
           player.x = pt.targetX;
           player.y = pt.targetY;
+          player.prevX = player.x;
+          player.prevY = player.y;
           player.vx = 0;
           player.vy = 0;
           player.portalCooldown = 26;

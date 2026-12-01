@@ -19,6 +19,23 @@
     { x: 710, y: 145, speed: 0.16, phase: 5.2 }
   ];
 
+  var bgCache = {
+    canvas: null,
+    width: 0,
+    height: 0,
+    theme: ""
+  };
+
+  var invertGradCache = {
+    grad: null,
+    width: 0,
+    height: 0
+  };
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -33,95 +50,132 @@
     ctx.closePath();
   }
 
-  function drawBackground(ctx, state, width, height) {
+  function ensureBackgroundCache(ctx, state, width, height) {
     var lvl = state.level;
-    var bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-    if (lvl.secret) {
+    var theme = lvl.secret ? "secret" : (lvl.gravityDir === -1 ? "gravity" : "normal");
+    var cw = ctx.canvas.width;
+    var ch = ctx.canvas.height;
+    if (bgCache.canvas && bgCache.width === cw && bgCache.height === ch && bgCache.theme === theme) {
+      return;
+    }
+
+    if (!bgCache.canvas) {
+      bgCache.canvas = document.createElement("canvas");
+    }
+    bgCache.canvas.width = cw;
+    bgCache.canvas.height = ch;
+    bgCache.width = cw;
+    bgCache.height = ch;
+    bgCache.theme = theme;
+
+    var bctx = bgCache.canvas.getContext("2d", { alpha: false });
+    var sx = state.scaleX || state.dpr || 1;
+    var sy = state.scaleY || state.dpr || 1;
+    bctx.setTransform(sx, 0, 0, sy, 0, 0);
+
+    var bgGrad = bctx.createLinearGradient(0, 0, 0, height);
+    if (theme === "secret") {
       bgGrad.addColorStop(0, "#1c132d");
       bgGrad.addColorStop(1, "#100a1c");
-    } else if (lvl.gravityDir === -1) {
+    } else if (theme === "gravity") {
       bgGrad.addColorStop(0, "#102036");
       bgGrad.addColorStop(1, "#0d1524");
     } else {
       bgGrad.addColorStop(0, "#151c32");
       bgGrad.addColorStop(1, "#0e1322");
     }
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, width, height);
+    bctx.fillStyle = bgGrad;
+    bctx.fillRect(0, 0, width, height);
 
     // Subtle distant attic silhouettes (hanging yarn ball & framed paw picture)
-    ctx.save();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-    ctx.lineWidth = 1.5;
+    bctx.save();
+    bctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+    bctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+    bctx.lineWidth = 1.5;
 
-    // Hanging yarn ball on left
-    ctx.beginPath();
-    ctx.moveTo(96, 0);
-    ctx.lineTo(96, 56);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(96, 68, 13, 0, Math.PI * 2);
-    ctx.fill();
+    bctx.beginPath();
+    bctx.moveTo(96, 0);
+    bctx.lineTo(96, 56);
+    bctx.stroke();
+    bctx.beginPath();
+    bctx.arc(96, 68, 13, 0, Math.PI * 2);
+    bctx.fill();
 
-    // Framed cat-paw picture in middle-left
-    drawRoundedRect(ctx, 210, 56, 44, 54, 4);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(232, 87, 7, 0, Math.PI * 2);
-    ctx.arc(224, 77, 2.5, 0, Math.PI * 2);
-    ctx.arc(232, 74, 2.5, 0, Math.PI * 2);
-    ctx.arc(240, 77, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawRoundedRect(bctx, 210, 56, 44, 54, 4);
+    bctx.stroke();
+    bctx.beginPath();
+    bctx.arc(232, 87, 7, 0, Math.PI * 2);
+    bctx.arc(224, 77, 2.5, 0, Math.PI * 2);
+    bctx.arc(232, 74, 2.5, 0, Math.PI * 2);
+    bctx.arc(240, 77, 2.5, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.restore();
 
     // Cozy arched attic window on top-right
-    ctx.save();
+    bctx.save();
     var wx = 618;
     var wy = 24;
     var ww = 88;
     var wh = 104;
-    ctx.fillStyle = lvl.secret ? "rgba(65, 36, 102, 0.45)" : "rgba(30, 44, 78, 0.55)";
-    drawRoundedRect(ctx, wx, wy, ww, wh, 38);
-    ctx.fill();
+    bctx.fillStyle = theme === "secret" ? "rgba(65, 36, 102, 0.45)" : "rgba(30, 44, 78, 0.55)";
+    drawRoundedRect(bctx, wx, wy, ww, wh, 38);
+    bctx.fill();
 
-    // Soft diagonal moonlight cone
-    var rayGrad = ctx.createLinearGradient(wx + ww * 0.5, wy + 20, wx - 110, height);
+    var rayGrad = bctx.createLinearGradient(wx + ww * 0.5, wy + 20, wx - 110, height);
     rayGrad.addColorStop(0, "rgba(255, 236, 179, 0.055)");
     rayGrad.addColorStop(1, "rgba(255, 236, 179, 0)");
-    ctx.fillStyle = rayGrad;
-    ctx.beginPath();
-    ctx.moveTo(wx + 8, wy + 40);
-    ctx.lineTo(wx + ww - 8, wy + 40);
-    ctx.lineTo(wx + ww - 180, height);
-    ctx.lineTo(wx - 210, height);
-    ctx.closePath();
-    ctx.fill();
+    bctx.fillStyle = rayGrad;
+    bctx.beginPath();
+    bctx.moveTo(wx + 8, wy + 40);
+    bctx.lineTo(wx + ww - 8, wy + 40);
+    bctx.lineTo(wx + ww - 180, height);
+    bctx.lineTo(wx - 210, height);
+    bctx.closePath();
+    bctx.fill();
 
-    // Crescent moon inside window
-    ctx.fillStyle = "rgba(255, 228, 132, 0.65)";
-    ctx.beginPath();
-    ctx.arc(wx + 28, wy + 34, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = lvl.secret ? "rgba(65, 36, 102, 0.9)" : "rgba(30, 44, 78, 0.95)";
-    ctx.beginPath();
-    ctx.arc(wx + 33, wy + 31, 10, 0, Math.PI * 2);
-    ctx.fill();
+    bctx.fillStyle = "rgba(255, 228, 132, 0.65)";
+    bctx.beginPath();
+    bctx.arc(wx + 28, wy + 34, 12, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.fillStyle = theme === "secret" ? "rgba(65, 36, 102, 0.9)" : "rgba(30, 44, 78, 0.95)";
+    bctx.beginPath();
+    bctx.arc(wx + 33, wy + 31, 10, 0, Math.PI * 2);
+    bctx.fill();
 
-    // Window pane crossbars
-    ctx.strokeStyle = "rgba(18, 24, 43, 0.7)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(wx + ww * 0.5, wy);
-    ctx.lineTo(wx + ww * 0.5, wy + wh);
-    ctx.moveTo(wx, wy + wh * 0.55);
-    ctx.lineTo(wx + ww, wy + wh * 0.55);
-    ctx.stroke();
+    bctx.strokeStyle = "rgba(18, 24, 43, 0.7)";
+    bctx.lineWidth = 3;
+    bctx.beginPath();
+    bctx.moveTo(wx + ww * 0.5, wy);
+    bctx.lineTo(wx + ww * 0.5, wy + wh);
+    bctx.moveTo(wx, wy + wh * 0.55);
+    bctx.lineTo(wx + ww, wy + wh * 0.55);
+    bctx.stroke();
+    bctx.restore();
 
+    // Single-path batched faint attic grid
+    bctx.strokeStyle = theme === "secret" ? "rgba(245, 158, 11, 0.06)" : "rgba(255, 255, 255, 0.025)";
+    bctx.lineWidth = 1;
+    bctx.beginPath();
+    for (var x = 0; x <= width; x += 40) {
+      bctx.moveTo(x, 0);
+      bctx.lineTo(x, height);
+    }
+    for (var y = 0; y <= height; y += 40) {
+      bctx.moveTo(0, y);
+      bctx.lineTo(width, y);
+    }
+    bctx.stroke();
+  }
+
+  function drawBackground(ctx, state, width, height, alpha) {
+    ensureBackgroundCache(ctx, state, width, height);
+    ctx.drawImage(bgCache.canvas, 0, 0, width, height);
+
+    var animTick = state.tick + alpha;
     // Twinkling stars
     for (var s = 0; s < STARS.length; s++) {
       var st = STARS[s];
-      var tw = 0.25 + 0.35 * Math.sin(state.tick * 0.05 + st.phase);
+      var tw = 0.25 + 0.35 * Math.sin(animTick * 0.05 + st.phase);
       ctx.fillStyle = "rgba(255, 244, 204, " + tw.toFixed(2) + ")";
       ctx.beginPath();
       ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
@@ -129,32 +183,16 @@
     }
 
     // Gently drifting moonlight dust motes
+    ctx.fillStyle = "rgba(255, 236, 179, 0.18)";
+    ctx.beginPath();
     for (var m = 0; m < MOTES.length; m++) {
       var mt = MOTES[m];
-      var mx = (mt.x + Math.sin(state.tick * 0.015 + mt.phase) * 18) % width;
-      var my = (mt.y + state.tick * mt.speed) % (height - 60);
-      ctx.fillStyle = "rgba(255, 236, 179, 0.18)";
-      ctx.beginPath();
+      var mx = (mt.x + Math.sin(animTick * 0.015 + mt.phase) * 18) % width;
+      var my = (mt.y + animTick * mt.speed) % (height - 60);
+      ctx.moveTo(mx + 1.3, my);
       ctx.arc(mx, my, 1.3, 0, Math.PI * 2);
-      ctx.fill();
     }
-    ctx.restore();
-
-    // Subtle faint attic grid
-    ctx.strokeStyle = lvl.secret ? "rgba(245, 158, 11, 0.06)" : "rgba(255, 255, 255, 0.025)";
-    ctx.lineWidth = 1;
-    for (var x = 0; x <= width; x += 40) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (var y = 0; y <= height; y += 40) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
+    ctx.fill();
   }
 
   function drawPortals(ctx, state) {
@@ -211,7 +249,7 @@
     }
   }
 
-  function drawPlatforms(ctx, lvl, drawFallenOnly) {
+  function drawPlatforms(ctx, lvl, drawFallenOnly, alpha) {
     for (var i = 0; i < lvl.platforms.length; i++) {
       var p = lvl.platforms[i];
       if (drawFallenOnly && !p.fallen) continue;
@@ -219,14 +257,13 @@
       if (p.type === "invisible" && !p.revealed) continue;
       if (p.alpha <= 0.02 || p.curY > 460 || p.w <= 0) continue;
 
-      var drawX = p.curX;
-      var drawY = p.curY;
+      var drawX = lerp(p.prevX, p.curX, alpha);
+      var drawY = lerp(p.prevY, p.curY, alpha);
       if (p.type === "fall" && p.triggered && !p.fallen) {
         drawX += (Math.random() - 0.5) * 4;
       }
 
-      ctx.save();
-      ctx.globalAlpha = p.alpha;
+      if (p.alpha < 1) ctx.globalAlpha = p.alpha;
 
       if (p.type === "moving") {
         ctx.fillStyle = "#475569";
@@ -245,11 +282,13 @@
           ctx.fillStyle = tileColor;
           ctx.fillRect(drawX, drawY, p.w, 4);
         } else {
+          ctx.save();
           ctx.globalAlpha = 0.35;
           ctx.strokeStyle = tileColor;
           ctx.setLineDash([5, 4]);
           ctx.lineWidth = 1.5;
           ctx.strokeRect(drawX + 1, drawY + 1, p.w - 2, p.h - 2);
+          ctx.restore();
         }
       } else if (p.type === "invisible") {
         ctx.fillStyle = "#4b5563";
@@ -257,11 +296,6 @@
         ctx.fillStyle = "#9ca3af";
         ctx.fillRect(drawX, drawY, p.w, 3);
       } else {
-        // Clip to exact platform box so world-space planks are 100% seamless across adjacent blocks
-        ctx.beginPath();
-        ctx.rect(drawX, drawY, p.w, p.h);
-        ctx.clip();
-
         ctx.fillStyle = "#6c4832";
         ctx.fillRect(drawX, drawY, p.w, p.h);
 
@@ -272,10 +306,16 @@
           ctx.fillRect(drawX, drawY, p.w, 4);
         }
 
+        // Exact arithmetic seam clamping (zero ctx.clip stencil overhead)
         ctx.fillStyle = "#543624";
         var startSeam = Math.floor(drawX / 48) * 48;
-        for (var px = startSeam; px < drawX + p.w; px += 48) {
-          ctx.fillRect(px, drawY + 5, 2, p.h - 7);
+        var endX = drawX + p.w;
+        for (var px = startSeam; px < endX; px += 48) {
+          var sx0 = px < drawX ? drawX : px;
+          var sx1 = px + 2 > endX ? endX : px + 2;
+          if (sx1 > sx0) {
+            ctx.fillRect(sx0, drawY + 5, sx1 - sx0, p.h - 7);
+          }
         }
 
         if (p.type === "fall" && p.triggered) {
@@ -291,109 +331,126 @@
         }
       }
 
-      ctx.restore();
+      if (p.alpha < 1) ctx.globalAlpha = 1;
     }
   }
 
-  function drawSpikes(ctx, lvl) {
+  function drawSpikes(ctx, lvl, alpha) {
     for (var i = 0; i < lvl.spikes.length; i++) {
       var s = lvl.spikes[i];
       if (s.hidden && !s.triggered) continue;
 
-      ctx.save();
+      var sxBase = lerp(s.prevX, s.curX, alpha);
+      var syBase = lerp(s.prevY, s.curY, alpha);
+
       if (s.dir === "left" || s.dir === "right") {
         var vCount = Math.max(1, Math.floor(s.h / 12));
         var vStep = s.h / vCount;
-        for (var v = 0; v < vCount; v++) {
-          var sy = s.curY + v * vStep;
-          ctx.fillStyle = "#2d6a4f";
-          ctx.beginPath();
-          if (s.dir === "left") {
-            ctx.moveTo(s.curX + s.w, sy);
-            ctx.lineTo(s.curX, sy + vStep * 0.5);
-            ctx.lineTo(s.curX + s.w, sy + vStep);
-          } else {
-            ctx.moveTo(s.curX, sy);
-            ctx.lineTo(s.curX + s.w, sy + vStep * 0.5);
-            ctx.lineTo(s.curX, sy + vStep);
-          }
-          ctx.closePath();
-          ctx.fill();
 
-          ctx.fillStyle = "#d8f3dc";
-          ctx.beginPath();
+        ctx.fillStyle = "#2d6a4f";
+        ctx.beginPath();
+        for (var v = 0; v < vCount; v++) {
+          var sy = syBase + v * vStep;
           if (s.dir === "left") {
-            ctx.moveTo(s.curX + s.w, sy + vStep * 0.22);
-            ctx.lineTo(s.curX + s.w * 0.1, sy + vStep * 0.5);
-            ctx.lineTo(s.curX + s.w, sy + vStep * 0.48);
+            ctx.moveTo(sxBase + s.w, sy);
+            ctx.lineTo(sxBase, sy + vStep * 0.5);
+            ctx.lineTo(sxBase + s.w, sy + vStep);
           } else {
-            ctx.moveTo(s.curX, sy + vStep * 0.22);
-            ctx.lineTo(s.curX + s.w * 0.9, sy + vStep * 0.5);
-            ctx.lineTo(s.curX, sy + vStep * 0.48);
+            ctx.moveTo(sxBase, sy);
+            ctx.lineTo(sxBase + s.w, sy + vStep * 0.5);
+            ctx.lineTo(sxBase, sy + vStep);
           }
           ctx.closePath();
-          ctx.fill();
         }
+        ctx.fill();
+
+        ctx.fillStyle = "#d8f3dc";
+        ctx.beginPath();
+        for (var vh = 0; vh < vCount; vh++) {
+          var syh = syBase + vh * vStep;
+          if (s.dir === "left") {
+            ctx.moveTo(sxBase + s.w, syh + vStep * 0.22);
+            ctx.lineTo(sxBase + s.w * 0.1, syh + vStep * 0.5);
+            ctx.lineTo(sxBase + s.w, syh + vStep * 0.48);
+          } else {
+            ctx.moveTo(sxBase, syh + vStep * 0.22);
+            ctx.lineTo(sxBase + s.w * 0.9, syh + vStep * 0.5);
+            ctx.lineTo(sxBase, syh + vStep * 0.48);
+          }
+          ctx.closePath();
+        }
+        ctx.fill();
       } else {
         var count = Math.max(1, Math.floor(s.w / 14));
         var step = s.w / count;
+
+        // Batched cactus bodies
+        ctx.fillStyle = "#2d6a4f";
+        ctx.beginPath();
         for (var idx = 0; idx < count; idx++) {
-          var sx = s.curX + idx * step;
-          // Ribbed cactus body
-          ctx.fillStyle = "#2d6a4f";
-          ctx.beginPath();
+          var sx = sxBase + idx * step;
           if (s.dir === "down") {
-            ctx.moveTo(sx, s.curY);
-            ctx.lineTo(sx + step * 0.5, s.curY + s.h);
-            ctx.lineTo(sx + step, s.curY);
+            ctx.moveTo(sx, syBase);
+            ctx.lineTo(sx + step * 0.5, syBase + s.h);
+            ctx.lineTo(sx + step, syBase);
           } else {
-            ctx.moveTo(sx, s.curY + s.h);
-            ctx.lineTo(sx + step * 0.5, s.curY);
-            ctx.lineTo(sx + step, s.curY + s.h);
+            ctx.moveTo(sx, syBase + s.h);
+            ctx.lineTo(sx + step * 0.5, syBase);
+            ctx.lineTo(sx + step, syBase + s.h);
           }
           ctx.closePath();
-          ctx.fill();
+        }
+        ctx.fill();
 
-          // Cream cactus needle highlight
-          ctx.fillStyle = "#d8f3dc";
-          ctx.beginPath();
+        // Batched cream needle highlights
+        ctx.fillStyle = "#d8f3dc";
+        ctx.beginPath();
+        for (var idxH = 0; idxH < count; idxH++) {
+          var sxH = sxBase + idxH * step;
           if (s.dir === "down") {
-            ctx.moveTo(sx + step * 0.2, s.curY);
-            ctx.lineTo(sx + step * 0.5, s.curY + s.h * 0.9);
-            ctx.lineTo(sx + step * 0.48, s.curY);
+            ctx.moveTo(sxH + step * 0.2, syBase);
+            ctx.lineTo(sxH + step * 0.5, syBase + s.h * 0.9);
+            ctx.lineTo(sxH + step * 0.48, syBase);
           } else {
-            ctx.moveTo(sx + step * 0.2, s.curY + s.h);
-            ctx.lineTo(sx + step * 0.5, s.curY + s.h * 0.1);
-            ctx.lineTo(sx + step * 0.48, s.curY + s.h);
+            ctx.moveTo(sxH + step * 0.2, syBase + s.h);
+            ctx.lineTo(sxH + step * 0.5, syBase + s.h * 0.1);
+            ctx.lineTo(sxH + step * 0.48, syBase + s.h);
           }
           ctx.closePath();
-          ctx.fill();
+        }
+        ctx.fill();
 
-          // Tiny pink cactus blossom dot on every 3rd spike
-          if (idx % 3 === 1) {
-            ctx.fillStyle = "#ff8fab";
-            ctx.beginPath();
-            var dotY = s.dir === "down" ? s.curY + s.h * 0.72 : s.curY + s.h * 0.28;
-            ctx.arc(sx + step * 0.5, dotY, 1.8, 0, Math.PI * 2);
-            ctx.fill();
+        // Batched pink cactus blossom dots
+        if (count >= 2) {
+          var dotY = s.dir === "down" ? syBase + s.h * 0.72 : syBase + s.h * 0.28;
+          ctx.fillStyle = "#ff8fab";
+          ctx.beginPath();
+          for (var idxD = 1; idxD < count; idxD += 3) {
+            var dotX = sxBase + idxD * step + step * 0.5;
+            ctx.moveTo(dotX + 1.8, dotY);
+            ctx.arc(dotX, dotY, 1.8, 0, Math.PI * 2);
           }
+          ctx.fill();
         }
       }
-      ctx.restore();
     }
   }
 
-  function drawSaws(ctx, lvl) {
+  function drawSaws(ctx, lvl, alpha) {
     for (var i = 0; i < lvl.saws.length; i++) {
       var saw = lvl.saws[i];
       if (saw.ambush && !saw.triggered) continue;
 
+      var sx = lerp(saw.prevX, saw.curX, alpha);
+      var sy = lerp(saw.prevY, saw.curY, alpha);
+      var sang = lerp(saw.prevAngle, saw.angle, alpha);
+
       ctx.save();
-      ctx.translate(saw.curX, saw.curY);
+      ctx.translate(sx, sy);
 
       // 3 rotating sweeping side-brushes
       ctx.save();
-      ctx.rotate(saw.angle);
+      ctx.rotate(sang);
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 2.2;
       for (var b = 0; b < 3; b++) {
@@ -436,13 +493,13 @@
     }
   }
 
-  function drawCrushers(ctx, lvl) {
+  function drawCrushers(ctx, lvl, alpha) {
     var crushers = lvl.crushers;
     if (!crushers) return;
     for (var i = 0; i < crushers.length; i++) {
       var cr = crushers[i];
       var dx = cr.x + (cr.state === "shaking" ? (Math.random() - 0.5) * 4 : 0);
-      var dy = cr.curY;
+      var dy = lerp(cr.prevY, cr.curY, alpha);
       var bookH = Math.floor(cr.h / 3);
       var colors = ["#8c2d3c", "#2c4268", "#2f5d50"];
 
@@ -562,8 +619,9 @@
 
     ctx.save();
     if (options && options.golden) {
-      ctx.shadowColor = "#ffd166";
-      ctx.shadowBlur = 16;
+      ctx.fillStyle = "rgba(255, 209, 102, 0.22)";
+      drawRoundedRect(ctx, x - 5, drawY + 5, w + 10, h, 7);
+      ctx.fill();
     }
 
     if (options && options.running) {
@@ -608,8 +666,6 @@
     ctx.fillStyle = boxColor;
     drawRoundedRect(ctx, x, drawY + 10, w, h - 10, 3);
     ctx.fill();
-
-    ctx.shadowBlur = 0;
 
     // Warm cozy dark entrance
     ctx.fillStyle = "#161b2e";
@@ -674,13 +730,15 @@
     ctx.restore();
   }
 
-  function drawPlayer(ctx, state) {
+  function drawPlayer(ctx, state, alpha) {
     var player = state.player;
     var lvl = state.level;
     if (player.dead) return;
 
-    var cx = player.x + player.w * 0.5;
-    var cy = player.y + player.h * 0.5;
+    var px = lerp(player.prevX, player.x, alpha);
+    var py = lerp(player.prevY, player.y, alpha);
+    var cx = px + player.w * 0.5;
+    var cy = py + player.h * 0.5;
     var faceDir = player.lookRight ? 1 : -1;
 
     ctx.save();
@@ -880,7 +938,7 @@
     // Crisp tilted orbit ring + 3 bright 4-point cartoon stars when controls are inverted!
     if (lvl.invert) {
       ctx.save();
-      var dizzyY = lvl.gravityDir === 1 ? player.y - 9 : player.y + player.h + 9;
+      var dizzyY = lvl.gravityDir === 1 ? py - 9 : py + player.h + 9;
       ctx.strokeStyle = "rgba(208, 158, 255, 0.48)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -926,15 +984,15 @@
     }
   }
 
-  function drawRollers(ctx, lvl) {
+  function drawRollers(ctx, lvl, alpha) {
     var rollers = lvl.rollers;
     if (!rollers) return;
     for (var i = 0; i < rollers.length; i++) {
       var rl = rollers[i];
       if (!rl.triggered) continue;
       ctx.save();
-      ctx.translate(rl.curX, rl.curY);
-      ctx.rotate(rl.angle);
+      ctx.translate(lerp(rl.prevX, rl.curX, alpha), lerp(rl.prevY, rl.curY, alpha));
+      ctx.rotate(lerp(rl.prevAngle, rl.angle, alpha));
 
       // Striped green cucumber
       ctx.fillStyle = "#2b9348";
@@ -964,22 +1022,28 @@
     var lvl = state.level;
     if (!lvl.invertAlpha || lvl.invertAlpha <= 0.02) return;
 
-    ctx.save();
-    var grad = ctx.createRadialGradient(width * 0.5, height * 0.5, width * 0.25, width * 0.5, height * 0.5, width * 0.65);
-    grad.addColorStop(0, "rgba(147, 51, 234, 0)");
-    grad.addColorStop(1, "rgba(147, 51, 234, " + (0.24 * lvl.invertAlpha).toFixed(2) + ")");
-    ctx.fillStyle = grad;
+    if (!invertGradCache.grad || invertGradCache.width !== width || invertGradCache.height !== height) {
+      var grad = ctx.createRadialGradient(width * 0.5, height * 0.5, width * 0.25, width * 0.5, height * 0.5, width * 0.65);
+      grad.addColorStop(0, "rgba(147, 51, 234, 0)");
+      grad.addColorStop(1, "rgba(147, 51, 234, 0.24)");
+      invertGradCache.grad = grad;
+      invertGradCache.width = width;
+      invertGradCache.height = height;
+    }
+
+    ctx.globalAlpha = lvl.invertAlpha;
+    ctx.fillStyle = invertGradCache.grad;
     ctx.fillRect(0, 0, width, height);
-    ctx.restore();
+    ctx.globalAlpha = 1;
   }
 
-  function drawDarknessOverlay(ctx, state, width, height) {
+  function drawDarknessOverlay(ctx, state, width, height, alpha) {
     var lvl = state.level;
     if (lvl.darkAlpha <= 0.02) return;
 
     var player = state.player;
-    var cx = player.x + player.w * 0.5;
-    var cy = player.y + player.h * 0.5;
+    var cx = lerp(player.prevX, player.x, alpha) + player.w * 0.5;
+    var cy = lerp(player.prevY, player.y, alpha) + player.h * 0.5;
 
     ctx.save();
     var grad = ctx.createRadialGradient(cx, cy, 56, cx, cy, 165);
@@ -993,10 +1057,12 @@
     for (var i = 0; i < lvl.saws.length; i++) {
       var saw = lvl.saws[i];
       if (saw.ambush && !saw.triggered) continue;
-      var ex = saw.curX + (saw.dir || 1) * saw.r * 0.28;
+      var sx = lerp(saw.prevX, saw.curX, alpha);
+      var sy = lerp(saw.prevY, saw.curY, alpha);
+      var ex = sx + (saw.dir || 1) * saw.r * 0.28;
       ctx.fillStyle = "rgba(239, 68, 68, " + (0.8 * lvl.darkAlpha).toFixed(2) + ")";
       ctx.beginPath();
-      ctx.arc(ex, saw.curY - 2, 3.2, 0, Math.PI * 2);
+      ctx.arc(ex, sy - 2, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1007,9 +1073,11 @@
       ctx.arc(lvl.key.x + 10, lvl.key.y + 10, 14, 0, Math.PI * 2);
       ctx.fill();
     }
+    var doorX = lerp(lvl.door.prevX, lvl.door.curX, alpha);
+    var doorY = lerp(lvl.door.prevY, lvl.door.curY, alpha);
     ctx.fillStyle = "rgba(255, 159, 67, " + (0.16 * lvl.darkAlpha).toFixed(2) + ")";
     ctx.beginPath();
-    ctx.arc(lvl.door.curX + lvl.door.w * 0.5, lvl.door.curY + lvl.door.h * 0.5, 22, 0, Math.PI * 2);
+    ctx.arc(doorX + lvl.door.w * 0.5, doorY + lvl.door.h * 0.5, 22, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -1034,28 +1102,32 @@
   }
 
   root.DoorRunner.Renderer = {
-    draw: function (ctx, state) {
+    draw: function (ctx, state, alpha) {
       var CFG = root.DoorRunner.CONFIG;
       var lvl = state.level;
+      var t = alpha !== undefined ? alpha : 1;
       var sx = state.scaleX || state.dpr || 1;
       var sy = state.scaleY || state.dpr || 1;
       var shake = root.DoorRunner.Particles ? root.DoorRunner.Particles.getShakeOffset() : { x: 0, y: 0 };
 
       ctx.save();
       ctx.setTransform(sx, 0, 0, sy, 0, 0);
-      ctx.clearRect(0, 0, CFG.WIDTH, CFG.HEIGHT);
-      ctx.translate(shake.x, shake.y);
+      if (shake.x !== 0 || shake.y !== 0) {
+        ctx.fillStyle = "#0e1322";
+        ctx.fillRect(0, 0, CFG.WIDTH, CFG.HEIGHT);
+        ctx.translate(shake.x, shake.y);
+      }
 
-      drawBackground(ctx, state, CFG.WIDTH, CFG.HEIGHT);
+      drawBackground(ctx, state, CFG.WIDTH, CFG.HEIGHT, t);
       drawPortals(ctx, state);
 
-      drawPlatforms(ctx, lvl, true);
-      drawSpikes(ctx, lvl);
-      drawSaws(ctx, lvl);
-      drawPlatforms(ctx, lvl, false);
+      drawPlatforms(ctx, lvl, true, t);
+      drawSpikes(ctx, lvl, t);
+      drawSaws(ctx, lvl, t);
+      drawPlatforms(ctx, lvl, false, t);
 
-      drawRollers(ctx, lvl);
-      drawCrushers(ctx, lvl);
+      drawRollers(ctx, lvl, t);
+      drawCrushers(ctx, lvl, t);
       drawSprings(ctx, lvl);
       drawFakeCheckpoints(ctx, state);
 
@@ -1066,29 +1138,34 @@
         }
       }
 
-      drawSingleDoor(ctx, lvl.door.curX, lvl.door.curY, lvl.door.w, lvl.door.h, {
+      var doorX = lerp(lvl.door.prevX, lvl.door.curX, t);
+      var doorY = lerp(lvl.door.prevY, lvl.door.curY, t);
+      var doorHopY = lerp(lvl.door.prevHopOffsetY || 0, lvl.door.hopOffsetY || 0, t);
+      drawSingleDoor(ctx, doorX, doorY, lvl.door.w, lvl.door.h, {
         golden: lvl.door.golden,
         running: lvl.door.running,
         legPhase: lvl.door.legPhase,
-        hopOffsetY: lvl.door.hopOffsetY
+        hopOffsetY: doorHopY
       });
 
       drawKey(ctx, state);
-      drawPlayer(ctx, state);
+      drawPlayer(ctx, state, t);
 
       if (root.DoorRunner.Particles) {
-        root.DoorRunner.Particles.draw(ctx);
+        root.DoorRunner.Particles.draw(ctx, t);
       }
 
       drawInvertVignette(ctx, state, CFG.WIDTH, CFG.HEIGHT);
-      drawDarknessOverlay(ctx, state, CFG.WIDTH, CFG.HEIGHT);
+      drawDarknessOverlay(ctx, state, CFG.WIDTH, CFG.HEIGHT, t);
 
       ctx.restore();
 
-      ctx.save();
-      ctx.setTransform(sx, 0, 0, sy, 0, 0);
-      drawBanner(ctx, state, CFG.WIDTH);
-      ctx.restore();
+      if (state.bannerTimer > 0) {
+        ctx.save();
+        ctx.setTransform(sx, 0, 0, sy, 0, 0);
+        drawBanner(ctx, state, CFG.WIDTH);
+        ctx.restore();
+      }
     }
   };
 })(window);
