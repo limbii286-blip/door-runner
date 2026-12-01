@@ -157,32 +157,6 @@
     }
   }
 
-  function drawTriggers(ctx, state) {
-    var lvl = state.level;
-    var t = state.tick * 0.08;
-
-    for (var i = 0; i < lvl.gravityTriggers.length; i++) {
-      var gt = lvl.gravityTriggers[i];
-      ctx.save();
-      var grad = ctx.createLinearGradient(gt.x, 0, gt.x + gt.w, 0);
-      grad.addColorStop(0, "rgba(76, 201, 240, 0.02)");
-      grad.addColorStop(0.5, "rgba(76, 201, 240, 0.18)");
-      grad.addColorStop(1, "rgba(76, 201, 240, 0.02)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(gt.x, gt.y, gt.w, gt.h);
-
-      ctx.fillStyle = "rgba(130, 225, 255, 0.55)";
-      ctx.font = "bold 13px sans-serif";
-      ctx.textAlign = "center";
-      var arrow = gt.gravityDir === -1 ? "▲" : "▼";
-      for (var y = gt.y + 24; y < gt.y + gt.h - 10; y += 46) {
-        var offset = Math.sin(t + y * 0.05) * 4 * gt.gravityDir;
-        ctx.fillText(arrow, gt.x + gt.w * 0.5, y + offset);
-      }
-      ctx.restore();
-    }
-  }
-
   function drawPortals(ctx, state) {
     var portals = state.level.portals;
     if (!portals) return;
@@ -242,7 +216,8 @@
       var p = lvl.platforms[i];
       if (drawFallenOnly && !p.fallen) continue;
       if (!drawFallenOnly && p.fallen) continue;
-      if (p.alpha <= 0.02 || p.curY > 460) continue;
+      if (p.type === "invisible" && !p.revealed) continue;
+      if (p.alpha <= 0.02 || p.curY > 460 || p.w <= 0) continue;
 
       var drawX = p.curX;
       var drawY = p.curY;
@@ -261,7 +236,32 @@
         ctx.fillStyle = "#ff9f43";
         ctx.fillRect(drawX + 6, drawY + p.h * 0.5 - 2, 4, 4);
         ctx.fillRect(drawX + p.w - 10, drawY + p.h * 0.5 - 2, 4, 4);
+      } else if (p.type === "jumpSwap") {
+        var active = p.swapGroup === lvl.jumpPhase;
+        var tileColor = p.swapGroup === 0 ? "#4cc9f0" : "#ff9f43";
+        if (active) {
+          ctx.fillStyle = p.swapGroup === 0 ? "#1d4e6b" : "#7c4716";
+          ctx.fillRect(drawX, drawY, p.w, p.h);
+          ctx.fillStyle = tileColor;
+          ctx.fillRect(drawX, drawY, p.w, 4);
+        } else {
+          ctx.globalAlpha = 0.35;
+          ctx.strokeStyle = tileColor;
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(drawX + 1, drawY + 1, p.w - 2, p.h - 2);
+        }
+      } else if (p.type === "invisible") {
+        ctx.fillStyle = "#4b5563";
+        ctx.fillRect(drawX, drawY, p.w, p.h);
+        ctx.fillStyle = "#9ca3af";
+        ctx.fillRect(drawX, drawY, p.w, 3);
       } else {
+        // Clip to exact platform box so world-space planks are 100% seamless across adjacent blocks
+        ctx.beginPath();
+        ctx.rect(drawX, drawY, p.w, p.h);
+        ctx.clip();
+
         ctx.fillStyle = "#6c4832";
         ctx.fillRect(drawX, drawY, p.w, p.h);
 
@@ -273,17 +273,9 @@
         }
 
         ctx.fillStyle = "#543624";
-        var startSeam = Math.ceil((drawX + 6) / 48) * 48;
-        for (var px = startSeam; px < drawX + p.w - 6; px += 48) {
+        var startSeam = Math.floor(drawX / 48) * 48;
+        for (var px = startSeam; px < drawX + p.w; px += 48) {
           ctx.fillRect(px, drawY + 5, 2, p.h - 7);
-        }
-
-        ctx.fillStyle = "#3a2315";
-        if (!p.hasLeftNeighbor) {
-          ctx.fillRect(drawX + 5, drawY + 7, 3, 3);
-        }
-        if (!p.hasRightNeighbor && p.w > 30) {
-          ctx.fillRect(drawX + p.w - 8, drawY + 7, 3, 3);
         }
 
         if (p.type === "fall" && p.triggered) {
@@ -693,8 +685,13 @@
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.scale(player.scaleX, player.scaleY * lvl.gravityDir);
-    ctx.rotate(player.tilt);
+    if (player.dizzyFreezeTimer > 0) {
+      ctx.scale(1.12, 0.9 * lvl.gravityDir);
+      ctx.rotate(Math.sin(state.tick * 0.9) * 0.3);
+    } else {
+      ctx.scale(player.scaleX, player.scaleY * lvl.gravityDir);
+      ctx.rotate(player.tilt);
+    }
     ctx.scale(faceDir, 1);
 
     // Tail
@@ -715,14 +712,15 @@
     ctx.ellipse(4 - pawSwing, 11.5, 3.2, 2.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ears (flatten back slightly on fast fall, or twitch idly)
+    // Ears (flatten back on fast fall, twitch idly, or cock sideways when dizzy/inverted)
     var fastFall = player.vy * lvl.gravityDir > 5;
     var earOffset = fastFall ? -2 : (player.earTwitchTimer <= 0 ? 1.5 : 0);
+    var dizzyEar = lvl.invert ? 3.5 : 0;
 
     ctx.fillStyle = "#ff9f43";
     ctx.beginPath();
     ctx.moveTo(-8, -7);
-    ctx.lineTo(-9 - earOffset, -14 + Math.abs(earOffset));
+    ctx.lineTo(-9 - earOffset - dizzyEar, -14 + Math.abs(earOffset) + dizzyEar * 0.6);
     ctx.lineTo(-2, -10);
     ctx.closePath();
     ctx.fill();
@@ -796,6 +794,35 @@
       ctx.beginPath();
       ctx.ellipse(2, 3.5, 2, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
+    } else if (player.expression === "dizzy") {
+      // Rotating cartoon spiral eyes
+      var spin = state.tick * 0.35;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-2, -3, 3.2, 0, Math.PI * 2);
+      ctx.arc(5, -3, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#111118";
+      ctx.lineWidth = 1.2;
+      for (var se = 0; se < 2; se++) {
+        var ex = se === 0 ? -2 : 5;
+        ctx.beginPath();
+        ctx.arc(ex, -3, 2.2, spin, spin + Math.PI * 1.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(ex, -3, 1.0, spin + Math.PI, spin + Math.PI * 2.3);
+        ctx.stroke();
+      }
+
+      // Wavy confused mouth
+      ctx.strokeStyle = "#3a2313";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-1, 3.5);
+      ctx.quadraticCurveTo(0.8, 1.8, 2.2, 3.5);
+      ctx.quadraticCurveTo(3.6, 5.0, 5.2, 3.2);
+      ctx.stroke();
     } else if (isBlinking) {
       ctx.strokeStyle = "#111118";
       ctx.lineWidth = 1.6;
@@ -804,6 +831,27 @@
       ctx.lineTo(0, -3);
       ctx.moveTo(3, -3);
       ctx.lineTo(7, -3);
+      ctx.stroke();
+    } else if (lvl.invert) {
+      // Goofy cross-eyed pupils while controls remain inverted
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-2, -3, 2.8, 0, Math.PI * 2);
+      ctx.arc(5, -3, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#111118";
+      ctx.beginPath();
+      ctx.arc(-0.8, -3, 1.3, 0, Math.PI * 2);
+      ctx.arc(3.8, -3, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ff758f";
+      ctx.fillRect(1, 0, 2, 1.5);
+      ctx.strokeStyle = "#3a2313";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-0.5, 3);
+      ctx.quadraticCurveTo(1.8, 1.6, 4.2, 3);
       ctx.stroke();
     } else {
       ctx.fillStyle = "#111118";
@@ -829,21 +877,141 @@
 
     ctx.restore();
 
-    // Wordless dizzy orbiting stars when controls are inverted!
+    // Crisp tilted orbit ring + 3 bright 4-point cartoon stars when controls are inverted!
     if (lvl.invert) {
       ctx.save();
-      var dizzyY = lvl.gravityDir === 1 ? player.y - 8 : player.y + player.h + 8;
-      for (var d = 0; d < 2; d++) {
-        var da = state.tick * 0.14 + d * Math.PI;
-        var sx = cx + Math.cos(da) * 9;
-        var sy = dizzyY + Math.sin(da) * 3;
-        ctx.fillStyle = d === 0 ? "#ffd166" : "#d09eff";
+      var dizzyY = lvl.gravityDir === 1 ? player.y - 9 : player.y + player.h + 9;
+      ctx.strokeStyle = "rgba(208, 158, 255, 0.48)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(cx, dizzyY, 12, 4, -0.15, 0, Math.PI * 2);
+      ctx.stroke();
+
+      var starColors = ["#ffd166", "#d09eff", "#ffffff"];
+      for (var d = 0; d < 3; d++) {
+        var da = state.tick * 0.14 + (d * Math.PI * 2) / 3;
+        var sx = cx + Math.cos(da) * 12;
+        var sy = dizzyY + Math.sin(da) * 4;
+        var sr = 3.6;
+        ctx.fillStyle = starColors[d];
         ctx.beginPath();
-        ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+        ctx.moveTo(sx, sy - sr);
+        ctx.lineTo(sx + sr * 0.35, sy - sr * 0.35);
+        ctx.lineTo(sx + sr, sy);
+        ctx.lineTo(sx + sr * 0.35, sy + sr * 0.35);
+        ctx.lineTo(sx, sy + sr);
+        ctx.lineTo(sx - sr * 0.35, sy + sr * 0.35);
+        ctx.lineTo(sx - sr, sy);
+        ctx.lineTo(sx - sr * 0.35, sy - sr * 0.35);
+        ctx.closePath();
         ctx.fill();
       }
       ctx.restore();
     }
+
+    // Zoomies speed lines
+    if (lvl.speedMult > 1.1 && Math.abs(player.vx) > 0.5) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 225, 53, 0.55)";
+      ctx.lineWidth = 1.6;
+      var dir = player.lookRight ? -1 : 1;
+      for (var sl = 0; sl < 3; sl++) {
+        var ly = cy - 6 + sl * 6;
+        ctx.beginPath();
+        ctx.moveTo(cx + dir * 13, ly);
+        ctx.lineTo(cx + dir * (22 + (state.tick % 4) * 2), ly);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawRollers(ctx, lvl) {
+    var rollers = lvl.rollers;
+    if (!rollers) return;
+    for (var i = 0; i < rollers.length; i++) {
+      var rl = rollers[i];
+      if (!rl.triggered) continue;
+      ctx.save();
+      ctx.translate(rl.curX, rl.curY);
+      ctx.rotate(rl.angle);
+
+      // Striped green cucumber
+      ctx.fillStyle = "#2b9348";
+      ctx.beginPath();
+      ctx.arc(0, 0, rl.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1b4332";
+      ctx.lineWidth = 2;
+      for (var st = 0; st < 4; st++) {
+        var a = (st * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rl.r * 0.25, Math.sin(a) * rl.r * 0.25);
+        ctx.lineTo(Math.cos(a) * rl.r * 0.9, Math.sin(a) * rl.r * 0.9);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#80ed99";
+      ctx.beginPath();
+      ctx.arc(-rl.r * 0.3, -rl.r * 0.3, rl.r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawInvertVignette(ctx, state, width, height) {
+    var lvl = state.level;
+    if (!lvl.invertAlpha || lvl.invertAlpha <= 0.02) return;
+
+    ctx.save();
+    var grad = ctx.createRadialGradient(width * 0.5, height * 0.5, width * 0.25, width * 0.5, height * 0.5, width * 0.65);
+    grad.addColorStop(0, "rgba(147, 51, 234, 0)");
+    grad.addColorStop(1, "rgba(147, 51, 234, " + (0.24 * lvl.invertAlpha).toFixed(2) + ")");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
+  function drawDarknessOverlay(ctx, state, width, height) {
+    var lvl = state.level;
+    if (lvl.darkAlpha <= 0.02) return;
+
+    var player = state.player;
+    var cx = player.x + player.w * 0.5;
+    var cy = player.y + player.h * 0.5;
+
+    ctx.save();
+    var grad = ctx.createRadialGradient(cx, cy, 56, cx, cy, 165);
+    grad.addColorStop(0, "rgba(5, 7, 15, 0)");
+    grad.addColorStop(0.65, "rgba(5, 7, 15, " + (0.65 * lvl.darkAlpha).toFixed(2) + ")");
+    grad.addColorStop(1, "rgba(5, 7, 15, " + (0.95 * lvl.darkAlpha).toFixed(2) + ")");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Faint glowing red eyes on active Robot Vacuums in the dark
+    for (var i = 0; i < lvl.saws.length; i++) {
+      var saw = lvl.saws[i];
+      if (saw.ambush && !saw.triggered) continue;
+      var ex = saw.curX + (saw.dir || 1) * saw.r * 0.28;
+      ctx.fillStyle = "rgba(239, 68, 68, " + (0.8 * lvl.darkAlpha).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(ex, saw.curY - 2, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle warm shimmer on Golden Fish & Cardboard Box
+    if (lvl.key && !lvl.key.collected) {
+      ctx.fillStyle = "rgba(255, 209, 102, " + (0.22 * lvl.darkAlpha).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(lvl.key.x + 10, lvl.key.y + 10, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255, 159, 67, " + (0.16 * lvl.darkAlpha).toFixed(2) + ")";
+    ctx.beginPath();
+    ctx.arc(lvl.door.curX + lvl.door.w * 0.5, lvl.door.curY + lvl.door.h * 0.5, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawBanner(ctx, state, width) {
@@ -879,7 +1047,6 @@
       ctx.translate(shake.x, shake.y);
 
       drawBackground(ctx, state, CFG.WIDTH, CFG.HEIGHT);
-      drawTriggers(ctx, state);
       drawPortals(ctx, state);
 
       drawPlatforms(ctx, lvl, true);
@@ -887,6 +1054,7 @@
       drawSaws(ctx, lvl);
       drawPlatforms(ctx, lvl, false);
 
+      drawRollers(ctx, lvl);
       drawCrushers(ctx, lvl);
       drawSprings(ctx, lvl);
       drawFakeCheckpoints(ctx, state);
@@ -911,6 +1079,9 @@
       if (root.DoorRunner.Particles) {
         root.DoorRunner.Particles.draw(ctx);
       }
+
+      drawInvertVignette(ctx, state, CFG.WIDTH, CFG.HEIGHT);
+      drawDarknessOverlay(ctx, state, CFG.WIDTH, CFG.HEIGHT);
 
       ctx.restore();
 

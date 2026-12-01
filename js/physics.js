@@ -18,6 +18,12 @@
     return Math.max(min, Math.min(max, val));
   }
 
+  function isPlatformSolid(p, lvl) {
+    if (p.intangible || p.fallen) return false;
+    if (p.type === "jumpSwap" && p.swapGroup !== lvl.jumpPhase) return false;
+    return true;
+  }
+
   function killPlayer(state, callbacks, withSplashes) {
     var player = state.player;
     if (player.dead) return;
@@ -108,6 +114,18 @@
             p.curY += (sdy / sdist) * p.speed;
           }
         }
+      } else if (p.type === "shrink") {
+        if (!p.triggered && player.x + player.w >= p.triggerX) {
+          p.triggered = true;
+          if (root.DoorRunner.Audio) root.DoorRunner.Audio.playTrap();
+        }
+        if (p.triggered && p.w > p.minW) {
+          var delta = Math.min(p.shrinkSpeed, p.w - p.minW);
+          p.w -= delta;
+          if (p.shrinkSide === "left") {
+            p.curX += delta;
+          }
+        }
       }
 
       p.dx = p.curX - p.prevX;
@@ -133,6 +151,16 @@
     if (root.DoorRunner.Audio) root.DoorRunner.Audio.playFake();
   }
 
+  function revealInvisiblePlatform(p) {
+    if (p.revealed) return;
+    p.revealed = true;
+    p.alpha = 1;
+    if (root.DoorRunner.Audio) root.DoorRunner.Audio.playBonk();
+    if (root.DoorRunner.Particles) {
+      root.DoorRunner.Particles.emitDust(p.curX + p.w * 0.5, p.curY + p.h * 0.5, 1);
+    }
+  }
+
   root.DoorRunner.Physics = {
     createPlayer: function (spawn) {
       return {
@@ -148,6 +176,9 @@
         coyoteTimer: 0,
         jumpBufferTimer: 0,
         portalCooldown: 0,
+        windSoundCooldown: 0,
+        dizzyFreezeTimer: 0,
+        dizzyAnimTimer: 0,
         dead: false,
         deadTimer: 0,
         lookRight: true,
@@ -173,6 +204,12 @@
 
       if (particles) particles.update();
 
+      // Smooth darkness & invert vignette transitions
+      var targetDark = lvl.darkness ? 1 : 0;
+      lvl.darkAlpha += (targetDark - lvl.darkAlpha) * 0.12;
+      var targetInvert = lvl.invert ? 1 : 0;
+      lvl.invertAlpha = (lvl.invertAlpha || 0) + (targetInvert - (lvl.invertAlpha || 0)) * 0.14;
+
       if (player.dead) {
         player.deadTimer++;
         if (player.deadTimer >= 38 && callbacks && callbacks.onRespawn) {
@@ -181,7 +218,15 @@
         return;
       }
 
+      if (player.dizzyFreezeTimer > 0) {
+        player.dizzyFreezeTimer--;
+        if (player.dizzyAnimTimer > 0) player.dizzyAnimTimer--;
+        player.expression = "dizzy";
+        return;
+      }
+
       if (player.portalCooldown > 0) player.portalCooldown--;
+      if (player.windSoundCooldown > 0) player.windSoundCooldown--;
 
       // 1. Update platforms and carry player if standing on a moving/sliding platform
       updatePlatforms(state);
@@ -190,7 +235,7 @@
         player.y += player.groundPlatform.dy;
       }
 
-      // 2. Input & Jump Buffering
+      // 2. Input, Ice Inertia, Speed Triggers & Jump Buffering
       if (input.jumpJustPressed) {
         player.jumpBufferTimer = CFG.JUMP_BUFFER_FRAMES;
       } else if (player.jumpBufferTimer > 0) {
@@ -200,23 +245,40 @@
       player.prevVx = player.vx;
       var moveLeft = lvl.invert ? input.right : input.left;
       var moveRight = lvl.invert ? input.left : input.right;
+      var moveSpeed = CFG.SPEED * (lvl.speedMult || 1);
+      var targetVx = 0;
 
       if (moveLeft && !moveRight) {
-        player.vx = -CFG.SPEED;
+        targetVx = -moveSpeed;
         player.lookRight = false;
       } else if (moveRight && !moveLeft) {
-        player.vx = CFG.SPEED;
+        targetVx = moveSpeed;
         player.lookRight = true;
+      }
+
+      var onIce = player.grounded && player.groundPlatform && player.groundPlatform.type === "ice";
+      if (onIce) {
+        if (targetVx !== 0) {
+          player.vx += (targetVx - player.vx) * 0.085;
+          if (Math.sign(targetVx) !== Math.sign(player.vx) && Math.abs(player.vx) > 1.5 && state.tick % 4 === 0 && particles) {
+            particles.emitMilkDrops(player.x + player.w * 0.5, player.y + player.h);
+          }
+        } else {
+          player.vx *= 0.96;
+          if (Math.abs(player.vx) < 0.08) player.vx = 0;
+          else if (state.tick % 6 === 0 && particles) {
+            particles.emitMilkDrops(player.x + player.w * 0.5, player.y + player.h);
+          }
+        }
       } else {
-        player.vx = 0;
+        player.vx = targetVx;
+        if (player.grounded && player.prevVx * player.vx < 0 && particles) {
+          var skidY = lvl.gravityDir === 1 ? player.y + player.h : player.y;
+          particles.emitDust(player.x + player.w * 0.5, skidY, lvl.gravityDir);
+        }
       }
 
-      if (player.grounded && player.prevVx * player.vx < 0 && particles) {
-        var skidY = lvl.gravityDir === 1 ? player.y + player.h : player.y;
-        particles.emitDust(player.x + player.w * 0.5, skidY, lvl.gravityDir);
-      }
-
-      // 3. Coyote time & Jump execution
+      // 3. Coyote time & Jump execution (+ Jump-Swap toggle!)
       if (player.grounded) {
         player.coyoteTimer = CFG.COYOTE_FRAMES;
       } else if (player.coyoteTimer > 0) {
@@ -231,6 +293,13 @@
         player.jumpBufferTimer = 0;
         player.scaleX = 0.78;
         player.scaleY = 1.24;
+
+        // Toggle jumpSwap platforms if level has any
+        if (lvl.hasJumpSwap) {
+          lvl.jumpPhase = 1 - lvl.jumpPhase;
+          if (audio) audio.playSwap();
+        }
+
         if (particles) {
           var dustY = lvl.gravityDir === 1 ? player.y + player.h : player.y;
           particles.emitDust(player.x + player.w * 0.5, dustY, lvl.gravityDir);
@@ -238,24 +307,47 @@
         if (audio) audio.playJump();
       }
 
-      // 4. Gravity
-      player.vy = clamp(player.vy + CFG.GRAVITY * lvl.gravityDir, -CFG.MAX_FALL, CFG.MAX_FALL);
+      // 4. Hidden Wind Gusts
+      var windFx = 0;
+      var windFy = 0;
+      if (lvl.windZones) {
+        for (var wzIdx = 0; wzIdx < lvl.windZones.length; wzIdx++) {
+          var wz = lvl.windZones[wzIdx];
+          if (rectsOverlap(player.x, player.y, player.w, player.h, wz.x, wz.y, wz.w, wz.h)) {
+            windFx += wz.fx || 0;
+            windFy += wz.fy || 0;
+            if (player.windSoundCooldown <= 0) {
+              player.windSoundCooldown = 28;
+              if (audio) audio.playWind();
+            }
+            if (state.tick % 3 === 0 && particles) {
+              particles.emitWindStreaks(player.x + player.w * 0.5, player.y + player.h * 0.5, Math.sign(wz.fx || 1));
+            }
+          }
+        }
+      }
 
-      // 5. Horizontal movement & 4-sided X collision
-      player.x += player.vx;
+      // 5. Gravity
+      player.vy = clamp(player.vy + CFG.GRAVITY * lvl.gravityDir + windFy, -CFG.MAX_FALL, CFG.MAX_FALL);
+
+      // 6. Horizontal movement & 4-sided X collision
+      var moveVx = player.vx + windFx;
+      player.x += moveVx;
       player.x = clamp(player.x, 0, CFG.WIDTH - player.w);
 
       for (var i = 0; i < lvl.platforms.length; i++) {
         var p = lvl.platforms[i];
-        if (p.intangible || p.fallen) continue;
+        if (!isPlatformSolid(p, lvl)) continue;
+        if (p.type === "invisible" && p.oneWayTop) continue;
         if (rectsOverlap(player.x, player.y, player.w, player.h, p.curX, p.curY, p.w, p.h)) {
           if (p.type === "fake") {
             triggerFakePlatform(p);
             continue;
           }
-          if (player.vx > 0) {
+          if (p.type === "invisible") revealInvisiblePlatform(p);
+          if (moveVx > 0) {
             player.x = p.curX - player.w;
-          } else if (player.vx < 0) {
+          } else if (moveVx < 0) {
             player.x = p.curX + p.w;
           } else if (p.dx > 0) {
             player.x = p.curX + p.w;
@@ -265,21 +357,37 @@
         }
       }
 
-      // 6. Vertical movement & 4-sided Y collision
+      // 7. Vertical movement & 4-sided Y collision
       var wasGrounded = player.grounded;
       var prevVy = player.vy;
+      var prevPlayerY = player.y;
       player.y += player.vy;
       player.grounded = false;
       player.groundPlatform = null;
 
       for (var j = 0; j < lvl.platforms.length; j++) {
         var pf = lvl.platforms[j];
-        if (pf.intangible || pf.fallen) continue;
+        if (!isPlatformSolid(pf, lvl)) continue;
+
+        if (pf.type === "invisible" && pf.oneWayTop) {
+          if (lvl.gravityDir === 1 && player.vy >= 0 && prevPlayerY + player.h <= pf.curY + 6) {
+            if (rectsOverlap(player.x, player.y, player.w, player.h, pf.curX, pf.curY, pf.w, pf.h)) {
+              revealInvisiblePlatform(pf);
+              player.y = pf.curY - player.h;
+              player.vy = 0;
+              player.grounded = true;
+              player.groundPlatform = pf;
+            }
+          }
+          continue;
+        }
+
         if (rectsOverlap(player.x, player.y, player.w, player.h, pf.curX, pf.curY, pf.w, pf.h)) {
           if (pf.type === "fake") {
             triggerFakePlatform(pf);
             continue;
           }
+          if (pf.type === "invisible") revealInvisiblePlatform(pf);
 
           if (lvl.gravityDir === 1) {
             if (player.vy >= 0) {
@@ -323,14 +431,44 @@
         if (audio) audio.playLand();
       }
 
-      // 7. Out-of-bounds death
+      // 8. Out-of-bounds death
       if ((lvl.gravityDir === 1 && player.y > CFG.HEIGHT + 40) ||
           (lvl.gravityDir === -1 && player.y + player.h < -40)) {
         killPlayer(state, callbacks, false);
         return;
       }
 
-      // 8. Springs (Plush Cat Cushions)
+      // 9. Darkness & Speed (3 AM Zoomies) Triggers
+      if (lvl.darkTriggers) {
+        for (var dtIdx = 0; dtIdx < lvl.darkTriggers.length; dtIdx++) {
+          var dt = lvl.darkTriggers[dtIdx];
+          if (!dt.triggered && rectsOverlap(player.x, player.y, player.w, player.h, dt.x, dt.y, dt.w, dt.h)) {
+            dt.triggered = true;
+            if (lvl.darkness !== dt.darkness) {
+              lvl.darkness = dt.darkness;
+              if (audio) audio.playLightSwitch();
+            }
+          }
+        }
+      }
+
+      if (lvl.speedTriggers) {
+        for (var stIdx = 0; stIdx < lvl.speedTriggers.length; stIdx++) {
+          var st = lvl.speedTriggers[stIdx];
+          if (!st.triggered && rectsOverlap(player.x, player.y, player.w, player.h, st.x, st.y, st.w, st.h)) {
+            st.triggered = true;
+            if (lvl.speedMult !== st.speedMult) {
+              lvl.speedMult = st.speedMult;
+              if (audio) audio.playZoomies();
+              if (particles) {
+                particles.emitSparkleRing(player.x + player.w * 0.5, player.y + player.h * 0.5, "#ffe135", 10);
+              }
+            }
+          }
+        }
+      }
+
+      // 10. Springs (Plush Cat Cushions)
       for (var spIdx = 0; spIdx < lvl.springs.length; spIdx++) {
         var spr = lvl.springs[spIdx];
         if (spr.animTimer > 0) spr.animTimer--;
@@ -354,7 +492,7 @@
         }
       }
 
-      // 9. Fake Checkpoints (Cat Feather-Wand Baits)
+      // 11. Fake Checkpoints (Cat Feather-Wand Baits)
       for (var cpIdx = 0; cpIdx < lvl.fakeCheckpoints.length; cpIdx++) {
         var cp = lvl.fakeCheckpoints[cpIdx];
         if (!cp.triggered && rectsOverlap(player.x, player.y, player.w, player.h, cp.x, cp.y, cp.w, cp.h)) {
@@ -377,7 +515,7 @@
         }
       }
 
-      // 10. Falling Crushers (Heavy Book Stacks)
+      // 12. Falling Crushers (Heavy Book Stacks, including stealth hidden ones)
       for (var crIdx = 0; crIdx < lvl.crushers.length; crIdx++) {
         var cr = lvl.crushers[crIdx];
         if (cr.state === "idle") {
@@ -391,6 +529,9 @@
           }
         } else if (cr.state === "shaking") {
           cr.delayTimer--;
+          if (cr.hidden && particles && cr.delayTimer % 2 === 0) {
+            particles.emitDust(cr.x + Math.random() * cr.w, 2, -1);
+          }
           if (cr.delayTimer <= 0) {
             cr.state = "falling";
             cr.vy = 2;
@@ -417,13 +558,13 @@
           }
         } else if (cr.state === "returning") {
           cr.curY -= 2.2;
-          if (cr.curY <= cr.y) {
-            cr.curY = cr.y;
+          if (cr.curY <= cr.startY) {
+            cr.curY = cr.startY;
             cr.state = "idle";
           }
         }
 
-        if (rectsOverlap(player.x + 2, player.y + 2, player.w - 4, player.h - 4, cr.x, cr.curY, cr.w, cr.h)) {
+        if (cr.curY + cr.h > 0 && rectsOverlap(player.x + 2, player.y + 2, player.w - 4, player.h - 4, cr.x, cr.curY, cr.w, cr.h)) {
           if (cr.state === "falling") {
             killPlayer(state, callbacks, false);
             return;
@@ -436,7 +577,40 @@
         }
       }
 
-      // 11. Portals (Cat-Ear Yarn Portals)
+      // 13. Rolling Ambush Cucumbers
+      if (lvl.rollers) {
+        for (var rIdx = 0; rIdx < lvl.rollers.length; rIdx++) {
+          var rl = lvl.rollers[rIdx];
+          if (!rl.triggered && player.x >= rl.triggerX) {
+            rl.triggered = true;
+            if (audio) audio.playTrap();
+          }
+          if (rl.triggered) {
+            rl.vy = Math.min(rl.vy + 0.45, 11);
+            rl.curX += rl.vx;
+            rl.curY += rl.vy;
+            rl.angle += rl.vx * 0.08;
+
+            // Land on solid platform tops
+            for (var rpIdx = 0; rpIdx < lvl.platforms.length; rpIdx++) {
+              var rp = lvl.platforms[rpIdx];
+              if (!isPlatformSolid(rp, lvl) || rp.type === "invisible") continue;
+              if (rl.curX + rl.r > rp.curX && rl.curX - rl.r < rp.curX + rp.w &&
+                  rl.vy >= 0 && rl.curY + rl.r >= rp.curY && rl.curY - rl.r < rp.curY + 14) {
+                rl.curY = rp.curY - rl.r;
+                rl.vy = rl.bounce ? -4.2 : 0;
+              }
+            }
+
+            if (circleRectOverlap(rl.curX, rl.curY, Math.max(4, rl.r - 2), player.x, player.y, player.w, player.h)) {
+              killPlayer(state, callbacks, false);
+              return;
+            }
+          }
+        }
+      }
+
+      // 14. Portals (Cat-Ear Yarn Portals)
       for (var ptIdx = 0; ptIdx < lvl.portals.length; ptIdx++) {
         var pt = lvl.portals[ptIdx];
         if (player.portalCooldown <= 0 && rectsOverlap(player.x, player.y, player.w, player.h, pt.x, pt.y, pt.w, pt.h)) {
@@ -456,7 +630,7 @@
         }
       }
 
-      // 12. Gravity & Invert Triggers
+      // 15. Gravity & Invert Triggers (Both 100% invisible!)
       for (var g = 0; g < lvl.gravityTriggers.length; g++) {
         var gt = lvl.gravityTriggers[g];
         if (!gt.triggered && rectsOverlap(player.x, player.y, player.w, player.h, gt.x, gt.y, gt.w, gt.h)) {
@@ -477,15 +651,22 @@
           it.triggered = true;
           if (lvl.invert !== it.invert) {
             lvl.invert = it.invert;
-            if (audio) audio.playTrap();
+            player.dizzyFreezeTimer = 16;
+            player.dizzyAnimTimer = 44;
+            player.vx = 0;
+            player.vy = 0;
+            if (audio) audio.playConfuse();
             if (particles) {
-              particles.emitSparkleRing(player.x + player.w * 0.5, player.y + player.h * 0.5, "#d09eff", 10);
+              var pcx = player.x + player.w * 0.5;
+              var pcy = player.y + player.h * 0.5;
+              particles.emitConfusionWave(pcx, pcy);
+              particles.emitSparkleRing(pcx, pcy, "#d09eff", 12);
             }
           }
         }
       }
 
-      // 13. Spikes (4-directional Potted Cactus Thorns)
+      // 16. Spikes (4-directional Potted Cactus Thorns)
       for (var s = 0; s < lvl.spikes.length; s++) {
         var sp = lvl.spikes[s];
         if (sp.hidden && !sp.triggered && sp.triggerRect) {
@@ -524,7 +705,7 @@
         }
       }
 
-      // 14. Rotating Saws (Angry Robot Vacuums)
+      // 17. Rotating Saws (Angry Robot Vacuums)
       for (var k = 0; k < lvl.saws.length; k++) {
         var saw = lvl.saws[k];
         saw.angle += 0.22;
@@ -561,7 +742,7 @@
         }
       }
 
-      // 15. Fake Boxes (Spray-Bottle Trap!)
+      // 18. Fake Boxes (Spray-Bottle Trap!)
       for (var fdIdx = 0; fdIdx < lvl.fakeDoors.length; fdIdx++) {
         var fd = lvl.fakeDoors[fdIdx];
         if (!fd.triggered && rectsOverlap(player.x, player.y, player.w, player.h, fd.x, fd.y, fd.w, fd.h)) {
@@ -574,7 +755,7 @@
         }
       }
 
-      // 16. Hopping Runaway Box & Exit Box
+      // 19. Hopping Runaway Box & Exit Box
       var door = lvl.door;
       if (door.waypoints && door.waypointIndex < door.waypoints.length && !door.running) {
         var wp = door.waypoints[door.waypointIndex];
@@ -624,7 +805,7 @@
         return;
       }
 
-      // 17. Golden Fish (Key) Collection
+      // 20. Golden Fish (Key) Collection
       if (lvl.key && !lvl.key.collected) {
         if (rectsOverlap(player.x, player.y, player.w, player.h, lvl.key.x - 2, lvl.key.y - 2, lvl.key.w + 4, lvl.key.h + 4)) {
           lvl.key.collected = true;
@@ -639,7 +820,7 @@
         }
       }
 
-      // 18. Squash & Stretch, Tilt, Run Cycle, Ear Twitch & Expressions
+      // 21. Squash & Stretch, Tilt, Run Cycle, Ear Twitch & Expressions
       player.scaleX += (1 - player.scaleX) * 0.22;
       player.scaleY += (1 - player.scaleY) * 0.22;
       player.tilt += (player.vx * 0.035 - player.tilt) * 0.22;
@@ -655,6 +836,9 @@
       if (player.smugTimer > 0) {
         player.smugTimer--;
         player.expression = "smug";
+      } else if (player.dizzyAnimTimer > 0) {
+        player.dizzyAnimTimer--;
+        player.expression = "dizzy";
       } else if (!player.grounded) {
         player.expression = "scared";
       } else {

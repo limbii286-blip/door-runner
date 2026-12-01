@@ -161,7 +161,13 @@
       state.bannerTimer = 100;
       state.isCurrentKeyBanked = progress.bankedKeys.indexOf(index) !== -1;
 
-      if (DR.Particles) DR.Particles.clear();
+      if (DR.Particles) {
+        DR.Particles.clear();
+        if (state.level.invert) {
+          state.player.dizzyAnimTimer = 40;
+          DR.Particles.emitConfusionWave(state.level.spawn.x + 13, state.level.spawn.y + 13);
+        }
+      }
       overlayVictory.classList.add("hidden");
       overlayLevels.classList.add("hidden");
 

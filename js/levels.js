@@ -254,9 +254,9 @@
         { x: 472, y: 276, w: 94, h: 16, type: "solid" }
       ],
       crushers: [
-        { x: 185, y: 0, w: 72, h: 64, maxY: 286, delay: 11, triggerRect: { x: 162, y: 210, w: 115, h: 140 } },
-        { x: 372, y: 0, w: 78, h: 64, maxY: 286, delay: 7, triggerRect: { x: 350, y: 210, w: 118, h: 140 } },
-        { x: 605, y: 0, w: 76, h: 64, maxY: 286, delay: 6, triggerRect: { x: 585, y: 210, w: 110, h: 140 } }
+        { x: 185, y: 0, w: 72, h: 64, maxY: 286, delay: 11, hidden: true, triggerRect: { x: 162, y: 210, w: 115, h: 140 } },
+        { x: 372, y: 0, w: 78, h: 64, maxY: 286, delay: 7, hidden: true, triggerRect: { x: 350, y: 210, w: 118, h: 140 } },
+        { x: 605, y: 0, w: 76, h: 64, maxY: 286, delay: 6, hidden: true, triggerRect: { x: 585, y: 210, w: 110, h: 140 } }
       ],
       door: { x: 730, y: 290, w: 36, h: 60 },
       key: { x: 510, y: 222 }
@@ -276,8 +276,8 @@
       ],
       portals: [
         { x: 168, y: 298, w: 28, h: 48, targetX: 60, targetY: 120, color: "#4cc9f0" },
-        { x: 422, y: 121, w: 26, h: 44, targetX: 48, targetY: 314, color: "#f72585" },
-        { x: 412, y: 258, w: 28, h: 48, targetX: 560, targetY: 120, color: "#52b788" }
+        { x: 422, y: 121, w: 26, h: 44, targetX: 48, targetY: 314, color: "#4cc9f0" },
+        { x: 412, y: 258, w: 28, h: 48, targetX: 560, targetY: 120, color: "#4cc9f0" }
       ],
       spikes: [
         {
@@ -301,7 +301,7 @@
         { x: 510, y: 350, w: 290, h: 50, type: "solid" }
       ],
       crushers: [
-        { x: 595, y: 0, w: 72, h: 62, maxY: 288, delay: 8, triggerRect: { x: 575, y: 210, w: 110, h: 140 } }
+        { x: 595, y: 0, w: 72, h: 62, maxY: 288, delay: 8, hidden: true, triggerRect: { x: 575, y: 210, w: 110, h: 140 } }
       ],
       spikes: [
         { x: 200, y: 384, w: 310, h: 16, dir: "up" }
@@ -403,7 +403,7 @@
         { x: 448, y: 150, w: 30, h: 175, invert: true }
       ],
       crushers: [
-        { x: 655, y: 0, w: 68, h: 56, maxY: 294, delay: 8, triggerRect: { x: 635, y: 210, w: 105, h: 140 } }
+        { x: 655, y: 0, w: 68, h: 56, maxY: 294, delay: 8, hidden: true, triggerRect: { x: 635, y: 210, w: 105, h: 140 } }
       ],
       spikes: [
         { x: 130, y: 384, w: 90, h: 16, dir: "up" },
@@ -442,7 +442,7 @@
         { x: 140, y: 384, w: 660, h: 16, dir: "up" }
       ],
       crushers: [
-        { x: 530, y: 0, w: 68, h: 58, maxY: 172, delay: 9, triggerRect: { x: 505, y: 130, w: 115, h: 100 } }
+        { x: 530, y: 0, w: 68, h: 58, maxY: 172, delay: 9, hidden: true, triggerRect: { x: 505, y: 130, w: 115, h: 100 } }
       ],
       door: { x: 730, y: 170, w: 36, h: 60 },
       key: { x: 355, y: 122 }
@@ -497,8 +497,8 @@
       ],
       portals: [
         { x: 125, y: 298, w: 28, h: 48, targetX: 50, targetY: 100, color: "#4cc9f0" },
-        { x: 370, y: 93, w: 28, h: 48, targetX: 44, targetY: 314, color: "#f72585" },
-        { x: 535, y: 258, w: 28, h: 48, targetX: 605, targetY: 100, color: "#52b788" }
+        { x: 370, y: 93, w: 28, h: 48, targetX: 44, targetY: 314, color: "#4cc9f0" },
+        { x: 535, y: 258, w: 28, h: 48, targetX: 605, targetY: 100, color: "#4cc9f0" }
       ],
       spikes: [
         {
@@ -616,10 +616,10 @@
         { x: 505, y: 274, w: 64, h: 16, type: "solid" }
       ],
       crushers: [
-        { x: 145, y: 0, w: 68, h: 64, maxY: 286, delay: 9, triggerRect: { x: 125, y: 210, w: 105, h: 140 } },
-        { x: 325, y: 0, w: 68, h: 64, maxY: 286, delay: 8, triggerRect: { x: 305, y: 210, w: 105, h: 140 } },
-        { x: 425, y: 0, w: 68, h: 64, maxY: 286, delay: 7, triggerRect: { x: 405, y: 210, w: 105, h: 140 } },
-        { x: 610, y: 0, w: 72, h: 64, maxY: 286, delay: 6, triggerRect: { x: 590, y: 210, w: 110, h: 140 } }
+        { x: 145, y: 0, w: 68, h: 64, maxY: 286, delay: 9, hidden: true, triggerRect: { x: 125, y: 210, w: 105, h: 140 } },
+        { x: 325, y: 0, w: 68, h: 64, maxY: 286, delay: 8, hidden: true, triggerRect: { x: 305, y: 210, w: 105, h: 140 } },
+        { x: 425, y: 0, w: 68, h: 64, maxY: 286, delay: 7, hidden: true, triggerRect: { x: 405, y: 210, w: 105, h: 140 } },
+        { x: 610, y: 0, w: 72, h: 64, maxY: 286, delay: 6, hidden: true, triggerRect: { x: 590, y: 210, w: 110, h: 140 } }
       ],
       invertTriggers: [
         { x: 398, y: 220, w: 24, h: 130, invert: true }
@@ -705,7 +705,7 @@
         { x: 445, y: 180, w: 26, h: 150, invert: true }
       ],
       crushers: [
-        { x: 650, y: 0, w: 68, h: 56, maxY: 294, delay: 8, triggerRect: { x: 632, y: 210, w: 105, h: 140 } }
+        { x: 650, y: 0, w: 68, h: 56, maxY: 294, delay: 8, hidden: true, triggerRect: { x: 632, y: 210, w: 105, h: 140 } }
       ],
       spikes: [
         { x: 125, y: 384, w: 80, h: 16, dir: "up" },
@@ -722,7 +722,282 @@
       },
       key: { x: 475, y: 232 }
     },
-    // Gizli Bölüm 26 (Gerçek Final)
+    // Bölüm 26
+    {
+      title: "Gece Yarısı",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 230, h: 50, type: "solid" },
+        { x: 230, y: 350, w: 100, h: 50, type: "fall", delay: 3 },
+        { x: 330, y: 350, w: 470, h: 50, type: "solid" },
+        { x: 395, y: 274, w: 80, h: 16, type: "solid" }
+      ],
+      darkTriggers: [
+        { x: 115, y: 200, w: 30, h: 150, darkness: true }
+      ],
+      saws: [
+        { x: 370, y: 334, r: 17, x2: 520, y2: 334, speed: 3.1 }
+      ],
+      spikes: [
+        { x: 230, y: 384, w: 100, h: 16, dir: "up" },
+        {
+          x: 620, y: 326, w: 32, h: 24, dir: "up", hidden: true,
+          triggerRect: { x: 575, y: 265, w: 42, h: 85 }
+        }
+      ],
+      door: { x: 730, y: 290, w: 36, h: 60 },
+      key: { x: 425, y: 224 }
+    },
+    // Bölüm 27
+    {
+      title: "Süt Döküldü",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 210, h: 50, type: "ice" },
+        { x: 275, y: 350, w: 190, h: 50, type: "ice" },
+        { x: 320, y: 260, w: 70, h: 16, type: "solid" },
+        { x: 535, y: 350, w: 265, h: 50, type: "ice" },
+        { x: 615, y: 274, w: 65, h: 16, type: "solid" },
+        { x: 700, y: 210, w: 100, h: 18, type: "solid" }
+      ],
+      spikes: [
+        {
+          x: 390, y: 326, w: 30, h: 24, dir: "up", hidden: true,
+          triggerRect: { x: 345, y: 275, w: 40, h: 75 }
+        },
+        { x: 210, y: 384, w: 65, h: 16, dir: "up" },
+        { x: 465, y: 384, w: 70, h: 16, dir: "up" }
+      ],
+      fakeDoors: [
+        { x: 620, y: 290, w: 36, h: 60 }
+      ],
+      door: { x: 735, y: 150, w: 36, h: 60 },
+      key: { x: 345, y: 210 }
+    },
+    // Bölüm 28
+    {
+      title: "Salatalık Paniği",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
+        { x: 220, y: 274, w: 85, h: 16, type: "solid" },
+        { x: 450, y: 274, w: 85, h: 16, type: "solid" },
+        { x: 335, y: 206, w: 75, h: 16, type: "solid" }
+      ],
+      rollers: [
+        { x: 830, y: 336, r: 14, vx: -5.2, triggerX: 110, bounce: false },
+        { x: 830, y: 336, r: 14, vx: -6.0, triggerX: 330, bounce: true },
+        { x: 560, y: -24, r: 14, vx: -3.2, triggerX: 460, bounce: true }
+      ],
+      door: { x: 730, y: 290, w: 36, h: 60 },
+      key: { x: 362, y: 160 }
+    },
+    // Bölüm 29
+    {
+      title: "Görünmez Engel",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
+        { x: 188, y: 250, w: 34, h: 24, type: "invisible" },
+        { x: 235, y: 350, w: 105, h: 50, type: "solid" },
+        { x: 390, y: 320, w: 58, h: 16, type: "invisible", oneWayTop: true },
+        { x: 470, y: 285, w: 58, h: 16, type: "invisible", oneWayTop: true },
+        { x: 545, y: 320, w: 52, h: 16, type: "invisible", oneWayTop: true },
+        { x: 600, y: 350, w: 200, h: 50, type: "solid" }
+      ],
+      spikes: [
+        { x: 150, y: 384, w: 85, h: 16, dir: "up" },
+        { x: 340, y: 384, w: 260, h: 16, dir: "up" }
+      ],
+      door: { x: 730, y: 290, w: 36, h: 60 },
+      key: { x: 488, y: 232 }
+    },
+    // Bölüm 30
+    {
+      title: "Saat 03:00",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 240, h: 50, type: "solid" },
+        {
+          x: 240, y: 350, w: 120, h: 50, type: "shrink",
+          shrinkSide: "right", minW: 40, shrinkSpeed: 5.5, triggerX: 205
+        },
+        { x: 360, y: 350, w: 180, h: 50, type: "solid" },
+        { x: 410, y: 265, w: 70, h: 16, type: "solid" },
+        { x: 635, y: 350, w: 165, h: 50, type: "solid" }
+      ],
+      speedTriggers: [
+        { x: 100, y: 200, w: 30, h: 150, speedMult: 1.55 }
+      ],
+      spikes: [
+        {
+          x: 450, y: 326, w: 30, h: 24, dir: "up", hidden: true,
+          triggerRect: { x: 405, y: 275, w: 40, h: 75 }
+        },
+        { x: 240, y: 384, w: 120, h: 16, dir: "up" },
+        { x: 540, y: 384, w: 95, h: 16, dir: "up" }
+      ],
+      door: {
+        x: 730, y: 290, w: 36, h: 60,
+        runAway: {
+          triggerDist: 95,
+          targetX: 405,
+          targetY: 290,
+          speed: 10.5
+        }
+      },
+      key: { x: 435, y: 215 }
+    },
+    // Bölüm 31
+    {
+      title: "Rüzgar Tüneli",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 190, h: 50, type: "solid" },
+        { x: 280, y: 350, w: 160, h: 50, type: "solid" },
+        { x: 320, y: 265, w: 65, h: 16, type: "solid" },
+        { x: 530, y: 350, w: 270, h: 50, type: "solid" }
+      ],
+      windZones: [
+        { x: 180, y: 120, w: 170, h: 230, fx: -1.65, fy: 0 },
+        { x: 430, y: 120, w: 170, h: 230, fx: 1.75, fy: 0 }
+      ],
+      spikes: [
+        {
+          x: 640, y: 326, w: 32, h: 24, dir: "up", hidden: true,
+          triggerRect: { x: 590, y: 265, w: 44, h: 85 }
+        },
+        { x: 190, y: 384, w: 90, h: 16, dir: "up" },
+        { x: 440, y: 384, w: 90, h: 16, dir: "up" }
+      ],
+      door: { x: 732, y: 290, w: 36, h: 60 },
+      key: { x: 342, y: 214 }
+    },
+    // Bölüm 32
+    {
+      title: "Sıra Sende",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 130, h: 50, type: "solid" },
+        { x: 185, y: 310, w: 95, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 330, y: 265, w: 95, h: 18, type: "jumpSwap", swapGroup: 1 },
+        { x: 475, y: 220, w: 95, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 615, y: 265, w: 80, h: 18, type: "jumpSwap", swapGroup: 1 },
+        { x: 705, y: 310, w: 95, h: 90, type: "solid" }
+      ],
+      spikes: [
+        { x: 130, y: 384, w: 575, h: 16, dir: "up" }
+      ],
+      door: { x: 742, y: 250, w: 36, h: 60 },
+      key: { x: 512, y: 168 }
+    },
+    // Bölüm 33
+    {
+      title: "Genişleyen Boşluk",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 210, h: 50, type: "solid" },
+        {
+          x: 210, y: 350, w: 100, h: 50, type: "shrink",
+          shrinkSide: "left", minW: 20, shrinkSpeed: 5.5, triggerX: 175
+        },
+        { x: 310, y: 350, w: 170, h: 50, type: "solid" },
+        { x: 360, y: 265, w: 65, h: 16, type: "solid" },
+        {
+          x: 480, y: 350, w: 100, h: 50, type: "shrink",
+          shrinkSide: "right", minW: 20, shrinkSpeed: 5.5, triggerX: 445
+        },
+        { x: 580, y: 350, w: 220, h: 50, type: "solid" }
+      ],
+      crushers: [
+        { x: 360, y: 0, w: 70, h: 64, maxY: 286, delay: 8, hidden: true, triggerRect: { x: 340, y: 210, w: 105, h: 140 } },
+        { x: 645, y: 0, w: 70, h: 64, maxY: 286, delay: 7, hidden: true, triggerRect: { x: 625, y: 210, w: 105, h: 140 } }
+      ],
+      spikes: [
+        { x: 210, y: 384, w: 100, h: 16, dir: "up" },
+        { x: 480, y: 384, w: 100, h: 16, dir: "up" }
+      ],
+      door: { x: 735, y: 290, w: 36, h: 60 },
+      key: { x: 382, y: 210 }
+    },
+    // Bölüm 34
+    {
+      title: "Kör Uçuş",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 42, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 160, h: 50, type: "solid" },
+        { x: 130, y: 0, w: 440, h: 44, type: "solid" },
+        { x: 540, y: 350, w: 260, h: 50, type: "solid" }
+      ],
+      darkTriggers: [
+        { x: 85, y: 200, w: 30, h: 150, darkness: true }
+      ],
+      gravityTriggers: [
+        { x: 135, y: 50, w: 30, h: 300, gravityDir: -1 },
+        { x: 540, y: 44, w: 30, h: 306, gravityDir: 1 }
+      ],
+      rollers: [
+        { x: 830, y: 336, r: 14, vx: -5.4, triggerX: 565, bounce: false }
+      ],
+      spikes: [
+        { x: 270, y: 44, w: 34, h: 24, dir: "down" },
+        { x: 160, y: 384, w: 380, h: 16, dir: "up" }
+      ],
+      door: { x: 732, y: 290, w: 36, h: 60 },
+      key: { x: 415, y: 118 }
+    },
+    // Bölüm 35
+    {
+      title: "Kedi Kıyameti",
+      invert: false,
+      gravityDir: 1,
+      spawn: { x: 40, y: 318 },
+      platforms: [
+        { x: 0, y: 350, w: 145, h: 50, type: "solid" },
+        {
+          x: 145, y: 350, w: 85, h: 50, type: "shrink",
+          shrinkSide: "right", minW: 15, shrinkSpeed: 5.5, triggerX: 115
+        },
+        { x: 230, y: 350, w: 130, h: 50, type: "solid" },
+        { x: 405, y: 305, w: 85, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 525, y: 265, w: 85, h: 18, type: "jumpSwap", swapGroup: 1 },
+        { x: 640, y: 350, w: 160, h: 50, type: "solid" }
+      ],
+      speedTriggers: [
+        { x: 240, y: 200, w: 30, h: 150, speedMult: 1.4 }
+      ],
+      crushers: [
+        { x: 665, y: 0, w: 66, h: 60, maxY: 290, delay: 8, hidden: true, triggerRect: { x: 645, y: 210, w: 100, h: 140 } }
+      ],
+      rollers: [
+        { x: 830, y: 336, r: 14, vx: -5.6, triggerX: 650, bounce: false }
+      ],
+      spikes: [
+        { x: 145, y: 384, w: 85, h: 16, dir: "up" },
+        { x: 360, y: 384, w: 280, h: 16, dir: "up" }
+      ],
+      door: { x: 735, y: 290, w: 36, h: 60 },
+      key: { x: 555, y: 214 }
+    },
+    // Gizli Bölüm 36 (Gerçek Final)
     {
       title: "Krallık Kutusu",
       secret: true,
@@ -760,13 +1035,21 @@
   ];
 
   root.DoorRunner.LEVEL_BLUEPRINTS = BLUEPRINTS;
-  root.DoorRunner.MAIN_LEVEL_COUNT = 25;
+  root.DoorRunner.MAIN_LEVEL_COUNT = 35;
 
   root.DoorRunner.createLevelState = function (index) {
     var bp = BLUEPRINTS[index] || BLUEPRINTS[0];
     var clone = JSON.parse(JSON.stringify(bp));
 
+    clone.jumpPhase = 0;
+    clone.hasJumpSwap = false;
+    clone.darkness = !!clone.darkness;
+    clone.darkAlpha = clone.darkness ? 1 : 0;
+    clone.invertAlpha = clone.invert ? 1 : 0;
+    clone.speedMult = clone.speedMult || 1;
+
     clone.platforms = (clone.platforms || []).map(function (p) {
+      if (p.type === "jumpSwap") clone.hasJumpSwap = true;
       return {
         x: p.x,
         y: p.y,
@@ -785,7 +1068,13 @@
         fallen: false,
         vy: 0,
         intangible: false,
-        alpha: 1,
+        alpha: p.type === "invisible" ? 0 : 1,
+        revealed: false,
+        oneWayTop: !!p.oneWayTop,
+        swapGroup: p.swapGroup !== undefined ? p.swapGroup : 0,
+        shrinkSide: p.shrinkSide || "right",
+        minW: p.minW !== undefined ? p.minW : 20,
+        shrinkSpeed: p.shrinkSpeed || 5,
         x2: p.x2 !== undefined ? p.x2 : p.x,
         y2: p.y2 !== undefined ? p.y2 : p.y,
         speed: p.speed || 2,
@@ -800,11 +1089,11 @@
 
     for (var i = 0; i < clone.platforms.length; i++) {
       var a = clone.platforms[i];
-      if (a.type === "moving" || a.type === "fake") continue;
+      if (a.type === "moving" || a.type === "invisible" || a.type === "jumpSwap") continue;
       for (var j = 0; j < clone.platforms.length; j++) {
         if (i === j) continue;
         var b = clone.platforms[j];
-        if (b.type === "moving" || b.type === "fake") continue;
+        if (b.type === "moving" || b.type === "invisible" || b.type === "jumpSwap") continue;
         if (a.y === b.y && a.h === b.h) {
           if (b.x + b.w === a.x) a.hasLeftNeighbor = true;
           if (a.x + a.w === b.x) a.hasRightNeighbor = true;
@@ -882,19 +1171,71 @@
     });
 
     clone.crushers = (clone.crushers || []).map(function (cr) {
+      var startY = cr.hidden ? -cr.h : cr.y;
       return {
         x: cr.x,
         y: cr.y,
-        curY: cr.y,
+        startY: startY,
+        curY: startY,
         w: cr.w,
         h: cr.h,
         maxY: cr.maxY,
         delay: cr.delay || 8,
         delayTimer: cr.delay || 8,
+        hidden: !!cr.hidden,
         vy: 0,
         state: "idle",
         waitTimer: 0,
         triggerRect: cr.triggerRect
+      };
+    });
+
+    clone.darkTriggers = (clone.darkTriggers || []).map(function (dt) {
+      return {
+        x: dt.x,
+        y: dt.y,
+        w: dt.w,
+        h: dt.h,
+        darkness: !!dt.darkness,
+        triggered: false
+      };
+    });
+
+    clone.speedTriggers = (clone.speedTriggers || []).map(function (st) {
+      return {
+        x: st.x,
+        y: st.y,
+        w: st.w,
+        h: st.h,
+        speedMult: st.speedMult || 1.4,
+        triggered: false
+      };
+    });
+
+    clone.windZones = (clone.windZones || []).map(function (wz) {
+      return {
+        x: wz.x,
+        y: wz.y,
+        w: wz.w,
+        h: wz.h,
+        fx: wz.fx || 0,
+        fy: wz.fy || 0
+      };
+    });
+
+    clone.rollers = (clone.rollers || []).map(function (rl) {
+      return {
+        x: rl.x,
+        y: rl.y,
+        curX: rl.x,
+        curY: rl.y,
+        r: rl.r || 14,
+        vx: rl.vx || -5,
+        vy: 0,
+        angle: 0,
+        bounce: !!rl.bounce,
+        triggerX: rl.triggerX,
+        triggered: false
       };
     });
 

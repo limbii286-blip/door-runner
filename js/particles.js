@@ -4,6 +4,7 @@
 
   var particles = [];
   var ghosts = [];
+  var waves = [];
   var shakeIntensity = 0;
   var shakeDuration = 0;
 
@@ -11,6 +12,7 @@
     clear: function () {
       particles = [];
       ghosts = [];
+      waves = [];
       shakeIntensity = 0;
       shakeDuration = 0;
     },
@@ -114,6 +116,40 @@
       }
     },
 
+    emitMilkDrops: function (x, y) {
+      for (var i = 0; i < 4; i++) {
+        var life = 16 + Math.floor(Math.random() * 10);
+        particles.push({
+          kind: "drop",
+          x: x + (Math.random() * 10 - 5),
+          y: y,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: -0.8 - Math.random() * 1.4,
+          size: 2.5 + Math.random() * 2,
+          color: "#f8fafc",
+          gravity: 0.16,
+          life: life,
+          maxLife: life
+        });
+      }
+    },
+
+    emitWindStreaks: function (x, y, dirX) {
+      var life = 14 + Math.floor(Math.random() * 8);
+      particles.push({
+        kind: "square",
+        x: x,
+        y: y + (Math.random() * 20 - 10),
+        vx: (dirX || 1) * (4.5 + Math.random() * 2.5),
+        vy: (Math.random() - 0.5) * 0.4,
+        size: 3,
+        color: "rgba(226, 232, 240, 0.7)",
+        gravity: 0,
+        life: life,
+        maxLife: life
+      });
+    },
+
     emitCatGhost: function (x, y) {
       ghosts.push({
         x: x,
@@ -122,6 +158,11 @@
         life: 36,
         maxLife: 36
       });
+    },
+
+    emitConfusionWave: function (x, y) {
+      waves.push({ x: x, y: y, r: 10, maxR: 58, color: "#d09eff", life: 24, maxLife: 24 });
+      waves.push({ x: x, y: y, r: 4, maxR: 44, color: "#ffd166", life: 20, maxLife: 20 });
     },
 
     update: function () {
@@ -151,9 +192,30 @@
           ghosts.splice(g, 1);
         }
       }
+
+      for (var w = waves.length - 1; w >= 0; w--) {
+        var wv = waves[w];
+        wv.r += (wv.maxR - wv.r) * 0.18;
+        wv.life--;
+        if (wv.life <= 0) {
+          waves.splice(w, 1);
+        }
+      }
     },
 
     draw: function (ctx) {
+      for (var w = 0; w < waves.length; w++) {
+        var wv = waves[w];
+        var wAlpha = Math.max(0, wv.life / wv.maxLife) * 0.72;
+        ctx.save();
+        ctx.globalAlpha = wAlpha;
+        ctx.strokeStyle = wv.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       for (var i = 0; i < particles.length; i++) {
         var p = particles[i];
         var alpha = Math.max(0, p.life / p.maxLife);
