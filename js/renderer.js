@@ -439,7 +439,7 @@
   function drawSaws(ctx, lvl, alpha) {
     for (var i = 0; i < lvl.saws.length; i++) {
       var saw = lvl.saws[i];
-      if (saw.ambush && !saw.triggered) continue;
+      if ((saw.ambush && !saw.triggered) || saw.done) continue;
 
       var sx = lerp(saw.prevX, saw.curX, alpha);
       var sy = lerp(saw.prevY, saw.curY, alpha);
@@ -1056,7 +1056,7 @@
     // Faint glowing red eyes on active Robot Vacuums in the dark
     for (var i = 0; i < lvl.saws.length; i++) {
       var saw = lvl.saws[i];
-      if (saw.ambush && !saw.triggered) continue;
+      if ((saw.ambush && !saw.triggered) || saw.done) continue;
       var sx = lerp(saw.prevX, saw.curX, alpha);
       var sy = lerp(saw.prevY, saw.curY, alpha);
       var ex = sx + (saw.dir || 1) * saw.r * 0.28;
@@ -1087,18 +1087,51 @@
     var alpha = Math.min(1, state.bannerTimer / 25);
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = "rgba(14, 19, 34, 0.8)";
-    drawRoundedRect(ctx, width * 0.5 - 160, 14, 320, 34, 8);
+    ctx.fillStyle = "rgba(14, 19, 34, 0.82)";
+    drawRoundedRect(ctx, width * 0.5 - 170, 14, 340, 34, 8);
     ctx.fill();
 
     ctx.font = "bold 14px 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = state.level.secret ? "#ffd166" : "#ff9f43";
+    var chNum = (state.level.chapter || 0) + 1;
+    var stNum = state.level.stage || 1;
     var label = state.level.secret
-      ? "GİZLİ BÖLÜM: " + state.level.title
-      : "Bölüm " + (state.currentLevelIndex + 1) + ": " + state.level.title;
+      ? "👑 GİZLİ ODA: " + state.level.title
+      : "Oda " + chNum + " • " + chNum + "-" + stNum + " — " + state.level.title;
     ctx.fillText(label, width * 0.5, 36);
     ctx.restore();
+  }
+
+  function drawDeathPrompt(ctx, state, width, height) {
+    if (!state.player || !state.player.dead || !state.player.canRestart || state.paused) return;
+    var pulse = 0.78 + Math.sin(state.tick * 0.14) * 0.22;
+    var msg = state.isTouchDevice
+      ? "Tekrar başlamak için ekrana dokun"
+      : "Tekrar başlamak için bir tuşa bas";
+
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = "rgba(11, 14, 24, 0.84)";
+    drawRoundedRect(ctx, width * 0.5 - 165, height - 50, 330, 32, 16);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 159, 67, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = "600 13px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#eef2fb";
+    ctx.fillText(msg, width * 0.5, height - 29);
+    ctx.restore();
+  }
+
+  function drawTransition(ctx, state, width, height) {
+    if (!state.transitionTimer || state.transitionTimer <= 0) return;
+    var alpha = Math.min(1, state.transitionTimer / 10);
+    ctx.fillStyle = "rgba(11, 14, 24, " + alpha.toFixed(2) + ")";
+    ctx.fillRect(0, 0, width, height);
   }
 
   root.DoorRunner.Renderer = {
@@ -1160,10 +1193,12 @@
 
       ctx.restore();
 
-      if (state.bannerTimer > 0) {
+      if (state.bannerTimer > 0 || (state.player && state.player.dead && state.player.canRestart) || state.transitionTimer > 0) {
         ctx.save();
         ctx.setTransform(sx, 0, 0, sy, 0, 0);
         drawBanner(ctx, state, CFG.WIDTH);
+        drawDeathPrompt(ctx, state, CFG.WIDTH, CFG.HEIGHT);
+        drawTransition(ctx, state, CFG.WIDTH, CFG.HEIGHT);
         ctx.restore();
       }
     }

@@ -1,37 +1,32 @@
 # Pati Firarda — Door Runner
 
-Sıcak karton kutusuna ulaşmaya çalışan sevimli turuncu bir kedinin, her köşesinde sürpriz tuzaklarla dolu trol platform macerası!
+Sıcak karton kutusuna ulaşmaya çalışan sevimli turuncu bir kedinin, **Level Devil** felsefesiyle tasarlanmış aldatıcı ve zeki tuzaklarla dolu trol platform macerası!
 
 ## Özellikler
-- **Turuncu Tekir Kedi:** Sallanan kuyruğu, koşan patileri, panikleyen ve altın balık kapınca güneş gözlüğü takan animasyonlu kedi kahraman.
-- **35 Ana Bölüm + 1 Gizli Final (Toplam 36 Bölüm):** Spoiler vermeyen bölüm isimleri ve giderek artan yaratıcı tuzaklar.
+- **12 Oda × 5 Sahne + 1 Gizli Final (Toplam 61 Sahne):**
+  - Her oda tek bir ana mekaniği **Tanıtım → Varyant → Ters Köşe → Tırmanış → Sentez** ritmiyle öğretip ters yüz eder ve önceki odalarla birleştirir.
+  - Etkileşimli **Ev Haritası** üzerinden oda kapılarını ve 5 sahnelik ilerleme noktalarını takip edebilirsin.
+- **Anında Yeniden Başlama:** Ölünce tuzak sahnede görünür kalır; **"Tekrar başlamak için bir tuşa bas / ekrana dokun"** uyarısıyla 0 ms gecikmeyle yeniden başlarsın.
 - **Tuzak & Mekanikler:**
-  - Kusursuz gizlenmiş çöken, sahte, kayan, daralan ve kaygan sütlü ahşap zeminler
-  - Zeminin veya duvarların içinden fırlayan gizli kaktüs dikenleri ve görünmez bloklar
-  - Pusu kuran dönen robot süpürgeler ve yuvarlanan salatalıklar
-  - Trol yaylar / minderler, sahte kedi oltası tuzakları ve zıplamaya duyarlı platformlar
-  - Tavandan gizlice düşen kitap eziciler, ışınlanma portalları, ışık kesintisi, rüzgar tüneli ve 3 AM zoomies
-  - Zıplayarak üstünden atlayıp kaçan akıllı karton kutu ve sahte kutular
-  - Ters kontrol ve görünmez yerçekimi değişimleri
-- **Altın Balıklar:** 35 ana bölümdeki altın balıkların tamamını toplayıp **Gizli Bölüm 36: Krallık Kutusu**'nun kilidini açabilirsin.
-- **Cilalı Deneyim:** Tam ekran (`F` / `⛶`) ve HiDPI (Retina) destekli 2D grafikler, 60Hz sabit zaman adımlı fizik, Web Audio API + CC0 gerçek kedi sesleri, ekran sarsıntısı, parçacık efektleri ve `localStorage` ilerleme kaydı.
+  - Kusursuz gizlenmiş çöken, sahte, daralan ve zıplayınca kayan parkeler
+  - Yaklaşınca veya zıpladığın an çıkan, hatta üstüne doğru kayan kaktüs dikenleri
+  - Seni iten kayan duvarlar ve üstüne inip üstünden yürünerek geçilen tavan blokları
+  - Tavana fırlatan veya sönen minder yaylar, zıplamaya duyarlı platformlar
+  - Devriye gezen, pusu kuran ve takipçi robot süpürgeler + yuvarlanan salatalıklar
+  - Kaçarken arkasında diken bırakan akıllı karton kutu ve sahte kutular
+  - Ters kontrol, görünmez yerçekimi değişimleri, ışıkları söndüren karanlık mod, süt buzları ve rüzgar tüneli
+- **12 Gizli Altın Balık:** Her odada saklanmış 1 Altın Balığı (toplam 12/12) toplayarak **Gizli Oda: Krallık Kutusu**'nu açabilirsin.
+- **Akıllı Mobil & Masaüstü Desteği:** Dikey elde el konsolu düzeni, yatayda tam ekran konsol modu, parmak kaydırmalı çoklu dokunmatik D-Pad, alt-kare interpolasyonlu akıcı 60fps+ çizim.
 
 ## Kontroller
 - **Hareket:** `A` / `D` veya `←` / `→`
-- **Zıplama:** `W`, `↑` veya `Space`
-- **Tam Ekran:** `F`
-- **Bölümü Yenile:** `R`
-- **Sesi Aç/Kapat:** `M`
-- **Mobil:** Ekran altındaki dokunmatik yön ve zıplama butonları
+- **Zıplama (Kısa dokunuş = alçak, basılı tut = yüksek):** `W`, `↑` veya `Space`
+- **Ölünce Yeniden Başla:** Herhangi bir tuş veya ekrana dokunuş (`R` ile istediğin an sıfırla)
+- **Ev Haritası:** `Esc`
+- **Tam Ekran / Ses:** `F` / `M`
 
-## Kurulum ve Çalıştırma
-Hiçbir bağımlılık veya derleme aracı gerekmez.
-1. Doğrudan [index.html](index.html) dosyasını tarayıcıda açabilirsin.
-2. Veya yerel bir sunucu ile çalıştırmak için:
-   ```bash
-   python3 -m http.server 8000
-   ```
-   ardından `http://localhost:8000` adresine gidebilirsin.
-
-## Ses Kaynakları
-Oyun içi tüm ses efektleri (`assets/sfx/` altındaki `kedi_odul_balik.wav`, `kedi_yanma_miyav.wav`, `kedi_zafer_bolum.wav`, `angry_cat_meow.wav`, `cute_cat_meow.wav`, `high_cat_meow.wav`) özel kedi ses paketinden oluşmaktadır.
+## Çalıştırma
+Hiçbir bağımlılık veya derleme aracı gerekmez. Doğrudan `index.html` dosyasını açabilir veya yerel sunucu başlatabilirsin:
+```bash
+python3 -m http.server 8000
+```

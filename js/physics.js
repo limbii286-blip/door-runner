@@ -94,24 +94,59 @@
           }
         }
       } else if (p.type === "slide") {
-        if (!p.triggered && player.x + player.w >= p.triggerX) {
-          p.triggered = true;
-          if (root.DoorRunner.Audio) root.DoorRunner.Audio.playTrap();
-          if (root.DoorRunner.Particles) {
-            root.DoorRunner.Particles.emitDust(p.curX + 10, p.curY + 4, 1);
-            root.DoorRunner.Particles.emitDust(p.curX + p.w - 10, p.curY + 4, 1);
+        if (!p.triggered) {
+          var canSlideTrigger = !p.triggerOnJump || player.justJumped;
+          var hitTrigger = false;
+          if (p.triggerRect) {
+            hitTrigger = rectsOverlap(
+              player.x, player.y, player.w, player.h,
+              p.triggerRect.x, p.triggerRect.y, p.triggerRect.w, p.triggerRect.h
+            );
+          } else if (p.triggerX !== undefined) {
+            hitTrigger = player.x + player.w >= p.triggerX;
+          }
+          if (canSlideTrigger && hitTrigger) {
+            p.triggered = true;
+            if (root.DoorRunner.Audio) root.DoorRunner.Audio.playTrap();
+            if (root.DoorRunner.Particles) {
+              root.DoorRunner.Particles.emitDust(p.curX + 10, p.curY + 4, 1);
+              root.DoorRunner.Particles.emitDust(p.curX + p.w - 10, p.curY + 4, 1);
+            }
           }
         }
         if (p.triggered) {
-          var sdx = p.targetX - p.curX;
-          var sdy = p.targetY - p.curY;
-          var sdist = Math.hypot(sdx, sdy);
-          if (sdist <= p.speed) {
-            p.curX = p.targetX;
-            p.curY = p.targetY;
-          } else if (sdist > 0) {
-            p.curX += (sdx / sdist) * p.speed;
-            p.curY += (sdy / sdist) * p.speed;
+          if (p.delayTimer > 0) {
+            p.delayTimer--;
+          } else if (p.waypoints && p.waypointIndex < p.waypoints.length) {
+            var wp = p.waypoints[p.waypointIndex];
+            if (p.waitTimer > 0) {
+              p.waitTimer--;
+            } else {
+              var wdx = wp.targetX - p.curX;
+              var wdy = wp.targetY - p.curY;
+              var wdist = Math.hypot(wdx, wdy);
+              var wspd = wp.speed || p.speed;
+              if (wdist <= wspd) {
+                p.curX = wp.targetX;
+                p.curY = wp.targetY;
+                p.waitTimer = wp.wait || 0;
+                p.waypointIndex++;
+              } else if (wdist > 0) {
+                p.curX += (wdx / wdist) * wspd;
+                p.curY += (wdy / wdist) * wspd;
+              }
+            }
+          } else if (p.targetX !== undefined && p.targetY !== undefined) {
+            var sdx = p.targetX - p.curX;
+            var sdy = p.targetY - p.curY;
+            var sdist = Math.hypot(sdx, sdy);
+            if (sdist <= p.speed) {
+              p.curX = p.targetX;
+              p.curY = p.targetY;
+            } else if (sdist > 0) {
+              p.curX += (sdx / sdist) * p.speed;
+              p.curY += (sdy / sdist) * p.speed;
+            }
           }
         }
       } else if (p.type === "shrink") {
@@ -226,6 +261,8 @@
         dizzyAnimTimer: 0,
         dead: false,
         deadTimer: 0,
+        canRestart: false,
+        justJumped: false,
         lookRight: true,
         expression: "normal",
         smugTimer: 0,
@@ -258,8 +295,47 @@
 
       if (player.dead) {
         player.deadTimer++;
-        if (player.deadTimer >= 38 && callbacks && callbacks.onRespawn) {
-          callbacks.onRespawn();
+        player.canRestart = player.deadTimer >= 12;
+        if (player.deadTimer <= 24) {
+          for (var dp = 0; dp < lvl.platforms.length; dp++) {
+            var dpf = lvl.platforms[dp];
+            if (dpf.triggered && (dpf.type === "fall" || dpf.type === "slide")) {
+              if (dpf.type === "fall") {
+                if (dpf.delayTimer > 0) dpf.delayTimer--;
+                else {
+                  dpf.fallen = true;
+                  dpf.vy = Math.min(dpf.vy + 0.65, 14);
+                  dpf.curY += dpf.vy;
+                  dpf.alpha = Math.max(0, dpf.alpha - 0.06);
+                }
+              } else if (dpf.targetX !== undefined && dpf.targetY !== undefined) {
+                var ddx = dpf.targetX - dpf.curX;
+                var ddy = dpf.targetY - dpf.curY;
+                var ddist = Math.hypot(ddx, ddy);
+                if (ddist <= dpf.speed) {
+                  dpf.curX = dpf.targetX;
+                  dpf.curY = dpf.targetY;
+                } else if (ddist > 0) {
+                  dpf.curX += (ddx / ddist) * dpf.speed;
+                  dpf.curY += (ddy / ddist) * dpf.speed;
+                }
+              }
+            }
+          }
+          for (var ds = 0; ds < lvl.spikes.length; ds++) {
+            var dsp = lvl.spikes[ds];
+            if (dsp.triggered) {
+              var sspd = dsp.speed || 5;
+              if (dsp.curX !== dsp.targetX) {
+                var sdx2 = dsp.targetX - dsp.curX;
+                dsp.curX = Math.abs(sdx2) <= sspd ? dsp.targetX : dsp.curX + Math.sign(sdx2) * sspd;
+              }
+              if (dsp.curY !== dsp.targetY) {
+                var sdy2 = dsp.targetY - dsp.curY;
+                dsp.curY = Math.abs(sdy2) <= sspd ? dsp.targetY : dsp.curY + Math.sign(sdy2) * sspd;
+              }
+            }
+          }
         }
         return;
       }
@@ -276,6 +352,7 @@
 
       // 1. Update platforms and carry player if standing on a moving/sliding platform
       updatePlatforms(state);
+      player.justJumped = false;
       if (player.grounded && player.groundPlatform) {
         player.x += player.groundPlatform.dx;
         player.y += player.groundPlatform.dy;
@@ -331,12 +408,15 @@
         player.coyoteTimer--;
       }
 
+      var didJumpThisStep = false;
       if (player.jumpBufferTimer > 0 && player.coyoteTimer > 0) {
         player.vy = CFG.JUMP_POWER * lvl.gravityDir;
         player.grounded = false;
         player.groundPlatform = null;
         player.coyoteTimer = 0;
         player.jumpBufferTimer = 0;
+        player.justJumped = true;
+        didJumpThisStep = true;
         player.scaleX = 0.78;
         player.scaleY = 1.24;
 
@@ -351,6 +431,11 @@
           particles.emitDust(player.x + player.w * 0.5, dustY, lvl.gravityDir);
         }
         if (audio) audio.playJump();
+      }
+
+      // Variable jump height for crisp short-hops
+      if (!input.jumpHeld && player.vy * lvl.gravityDir < -3.8) {
+        player.vy *= 0.62;
       }
 
       // 4. Hidden Wind Gusts
@@ -464,6 +549,15 @@
               particles.emitBurst(pf.curX + pf.w * 0.5, pf.curY + 4, "#a47148", 6, 2.4, 3.5, 0.14);
             }
           }
+        }
+      }
+
+      // 7b. Crush check for sliding walls / dropping ceilings
+      for (var cIdx = 0; cIdx < lvl.platforms.length; cIdx++) {
+        var cp = lvl.platforms[cIdx];
+        if (cp.crushes && cp.triggered && rectsOverlap(player.x + 4, player.y + 4, player.w - 8, player.h - 8, cp.curX, cp.curY, cp.w, cp.h)) {
+          killPlayer(state, callbacks, false);
+          return;
         }
       }
 
@@ -717,13 +811,21 @@
       // 16. Spikes (4-directional Potted Cactus Thorns)
       for (var s = 0; s < lvl.spikes.length; s++) {
         var sp = lvl.spikes[s];
-        if (sp.hidden && !sp.triggered && sp.triggerRect) {
-          var canTrigger = !sp.onlyAfterDoorRuns || lvl.door.hasRun;
-          if (canTrigger && rectsOverlap(
+        if (sp.hidden && !sp.triggered) {
+          var wpOk = !sp.onlyAfterDoorWaypoint || lvl.door.waypointIndex >= sp.onlyAfterDoorWaypoint;
+          var runOk = !sp.onlyAfterDoorRuns || lvl.door.hasRun;
+          var jumpOk = !sp.triggerOnJump || didJumpThisStep;
+
+          if (sp.onlyAfterDoorWaypoint && wpOk) {
+            sp.triggered = true;
+          } else if (sp.triggerRect && wpOk && runOk && jumpOk && rectsOverlap(
             player.x, player.y, player.w, player.h,
             sp.triggerRect.x, sp.triggerRect.y, sp.triggerRect.w, sp.triggerRect.h
           )) {
             sp.triggered = true;
+          }
+
+          if (sp.triggered) {
             if (audio) audio.playTrap();
             if (particles) {
               particles.emitBurst(sp.targetX + sp.w * 0.5, sp.targetY + sp.h * 0.5, "#40916c", 7, 2.5, 3.5, 0.14);
@@ -732,13 +834,24 @@
         }
 
         if (sp.triggered) {
+          if (sp.slideTo) {
+            if (sp.slideDelay > 0) {
+              sp.slideDelay--;
+            } else if (!sp.slideActive) {
+              sp.slideActive = true;
+              sp.targetX = sp.slideTo.x;
+              sp.targetY = sp.slideTo.y;
+              sp.speed = sp.slideTo.speed || 2;
+            }
+          }
+          var spSpd = sp.speed || 5;
           if (sp.curX !== sp.targetX) {
             var diffX = sp.targetX - sp.curX;
-            sp.curX = Math.abs(diffX) <= 5 ? sp.targetX : sp.curX + Math.sign(diffX) * 5;
+            sp.curX = Math.abs(diffX) <= spSpd ? sp.targetX : sp.curX + Math.sign(diffX) * spSpd;
           }
           if (sp.curY !== sp.targetY) {
             var diffY = sp.targetY - sp.curY;
-            sp.curY = Math.abs(diffY) <= 5 ? sp.targetY : sp.curY + Math.sign(diffY) * 5;
+            sp.curY = Math.abs(diffY) <= spSpd ? sp.targetY : sp.curY + Math.sign(diffY) * spSpd;
           }
         }
 
@@ -756,6 +869,7 @@
       // 17. Rotating Saws (Angry Robot Vacuums)
       for (var k = 0; k < lvl.saws.length; k++) {
         var saw = lvl.saws[k];
+        if (saw.done) continue;
         saw.angle += 0.22;
 
         if (saw.ambush && !saw.triggered && player.x >= saw.triggerX) {
@@ -764,27 +878,42 @@
         }
 
         if (saw.triggered) {
-          var swDx = saw.x2 - saw.x;
-          var swDy = saw.y2 - saw.y;
-          var swDist = Math.hypot(swDx, swDy);
-          if (swDist > 0) {
-            saw.curX += (swDx / swDist) * saw.speed * saw.dir;
-            saw.curY += (swDy / swDist) * saw.speed * saw.dir;
+          if (saw.followX) {
+            var targetSawX = clamp(player.x + player.w * 0.5, saw.minX, saw.maxX);
+            var fdx = targetSawX - saw.curX;
+            if (Math.abs(fdx) <= saw.speed) {
+              saw.curX = targetSawX;
+            } else {
+              saw.curX += Math.sign(fdx) * saw.speed;
+              saw.dir = Math.sign(fdx);
+            }
+          } else {
+            var swDx = saw.x2 - saw.x;
+            var swDy = saw.y2 - saw.y;
+            var swDist = Math.hypot(swDx, swDy);
+            if (swDist > 0) {
+              saw.curX += (swDx / swDist) * saw.speed * saw.dir;
+              saw.curY += (swDy / swDist) * saw.speed * saw.dir;
 
-            var swT = swDx !== 0 ? (saw.curX - saw.x) / swDx : (saw.curY - saw.y) / swDy;
-            if (swT >= 1) {
-              saw.curX = saw.x2;
-              saw.curY = saw.y2;
-              saw.dir = -1;
-            } else if (swT <= 0) {
-              saw.curX = saw.x;
-              saw.curY = saw.y;
-              saw.dir = 1;
+              var swT = swDx !== 0 ? (saw.curX - saw.x) / swDx : (saw.curY - saw.y) / swDy;
+              if (swT >= 1) {
+                saw.curX = saw.x2;
+                saw.curY = saw.y2;
+                if (saw.oneWay) {
+                  saw.done = true;
+                } else {
+                  saw.dir = -1;
+                }
+              } else if (swT <= 0) {
+                saw.curX = saw.x;
+                saw.curY = saw.y;
+                saw.dir = 1;
+              }
             }
           }
         }
 
-        if (saw.triggered && circleRectOverlap(saw.curX, saw.curY, Math.max(4, saw.r - 3), player.x, player.y, player.w, player.h)) {
+        if (saw.triggered && !saw.done && circleRectOverlap(saw.curX, saw.curY, Math.max(4, saw.r - 3), player.x, player.y, player.w, player.h)) {
           killPlayer(state, callbacks, false);
           return;
         }

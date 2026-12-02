@@ -2,25 +2,27 @@
   "use strict";
   root.DoorRunner = root.DoorRunner || {};
 
-  var SAVE_KEY = "pati_firarda_save_v2";
+  var SAVE_KEY = "pati_firarda_save_v4";
   var STEP = 1 / 60;
 
   function loadProgress() {
     var fallback = {
-      unlockedLevel: 0,
-      completedLevels: [],
-      bankedKeys: [],
-      secretCompleted: false
+      unlockedStage: 0,
+      completedStages: [],
+      bankedFish: [],
+      secretCompleted: false,
+      totalDeaths: 0
     };
     try {
       var raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return fallback;
       var parsed = JSON.parse(raw);
       return {
-        unlockedLevel: typeof parsed.unlockedLevel === "number" ? parsed.unlockedLevel : 0,
-        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
-        bankedKeys: Array.isArray(parsed.bankedKeys) ? parsed.bankedKeys : [],
-        secretCompleted: !!parsed.secretCompleted
+        unlockedStage: typeof parsed.unlockedStage === "number" ? parsed.unlockedStage : 0,
+        completedStages: Array.isArray(parsed.completedStages) ? parsed.completedStages : [],
+        bankedFish: Array.isArray(parsed.bankedFish) ? parsed.bankedFish : [],
+        secretCompleted: !!parsed.secretCompleted,
+        totalDeaths: typeof parsed.totalDeaths === "number" ? parsed.totalDeaths : 0
       };
     } catch (e) {
       return fallback;
@@ -43,30 +45,21 @@
     var DR = root.DoorRunner;
     var canvas = document.getElementById("gameCanvas");
     var ctx = canvas.getContext("2d", { alpha: false });
+    var gameContainer = document.getElementById("game-container");
 
     // HUD Elements
     var lvlLabel = document.getElementById("lvl-label");
+    var stagePipsEl = document.getElementById("stage-pips");
     var lvlTitle = document.getElementById("lvl-title");
     var deathLabel = document.getElementById("death-count");
     var keyLabel = document.getElementById("key-count");
     var timerDisplay = document.getElementById("timer-display");
 
-    var btnLevels = document.getElementById("btn-levels");
+    var btnMap = document.getElementById("btn-map");
     var btnRestart = document.getElementById("btn-restart");
     var btnMute = document.getElementById("btn-mute");
     var btnFullscreen = document.getElementById("btn-fullscreen");
     var btnRotateHint = document.getElementById("btn-rotate-hint");
-
-    var canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-    if (!canFullscreen) {
-      if (btnFullscreen) btnFullscreen.classList.add("hidden");
-      if (btnRotateHint) {
-        btnRotateHint.classList.add("passive-hint");
-        btnRotateHint.textContent = "📱 Daha büyük ekran için telefonu yan çevir";
-      }
-    } else if (btnRotateHint) {
-      btnRotateHint.addEventListener("click", toggleFullscreen);
-    }
 
     // Overlays
     var overlayVictory = document.getElementById("overlay-victory");
@@ -79,25 +72,39 @@
     var vicSecretHint = document.getElementById("vic-secret-hint");
     var btnPlaySecret = document.getElementById("btn-play-secret");
     var btnPlayAgain = document.getElementById("btn-play-again");
-    var btnVicLevels = document.getElementById("btn-vic-levels");
+    var btnVicMap = document.getElementById("btn-vic-map");
 
-    var overlayLevels = document.getElementById("overlay-levels");
-    var levelsGrid = document.getElementById("levels-grid");
-    var btnCloseLevels = document.getElementById("btn-close-levels");
-    var btnCloseLevelsFooter = document.getElementById("btn-close-levels-footer");
+    var overlayChapterClear = document.getElementById("overlay-chapter-clear");
+    var chapterClearTitle = document.getElementById("chapter-clear-title");
+    var chapterClearSubtitle = document.getElementById("chapter-clear-subtitle");
+    var chapterClearFish = document.getElementById("chapter-clear-fish");
+    var btnNextChapter = document.getElementById("btn-next-chapter");
+    var btnClearMap = document.getElementById("btn-clear-map");
+
+    var overlayMap = document.getElementById("overlay-map");
+    var mapChaptersEl = document.getElementById("map-chapters");
+    var mapDeathsEl = document.getElementById("map-deaths");
+    var mapKeysEl = document.getElementById("map-keys");
+    var btnCloseMap = document.getElementById("btn-close-map");
     var btnResetProgress = document.getElementById("btn-reset-progress");
 
     var progress = loadProgress();
+    var selectedChapter = Math.min(DR.CHAPTER_COUNT - 1, Math.floor(progress.unlockedStage / DR.STAGES_PER_CHAPTER));
+    var pendingNextChapterIdx = 0;
+
     var state = {
       currentLevelIndex: 0,
       level: null,
       player: null,
-      deaths: 0,
+      deaths: progress.totalDeaths || 0,
       elapsedSeconds: 0,
-      paused: false,
+      paused: true,
+      hasStarted: false,
       tick: 0,
       bannerTimer: 0,
+      transitionTimer: 0,
       isCurrentKeyBanked: false,
+      isTouchDevice: !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches),
       dpr: 1,
       scaleX: 1,
       scaleY: 1
@@ -109,6 +116,17 @@
       jumpHeld: false,
       jumpJustPressed: false
     };
+
+    var canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    if (!canFullscreen) {
+      if (btnFullscreen) btnFullscreen.classList.add("hidden");
+      if (btnRotateHint) {
+        btnRotateHint.classList.add("passive-hint");
+        btnRotateHint.textContent = "📱 Daha büyük ekran için telefonu yan çevir";
+      }
+    } else if (btnRotateHint) {
+      btnRotateHint.addEventListener("click", toggleFullscreen);
+    }
 
     function resizeCanvas() {
       var rect = canvas.getBoundingClientRect();
@@ -161,30 +179,57 @@
       }
     }
 
+    function renderStagePips(lvl) {
+      if (!stagePipsEl) return;
+      stagePipsEl.innerHTML = "";
+      if (!lvl || lvl.secret) return;
+
+      var ch = lvl.chapter || 0;
+      var activeStage = lvl.stage || 1;
+      for (var s = 1; s <= DR.STAGES_PER_CHAPTER; s++) {
+        var idx = ch * DR.STAGES_PER_CHAPTER + (s - 1);
+        var pip = document.createElement("span");
+        pip.className = "stage-pip";
+        if (s === activeStage) {
+          pip.classList.add("current");
+        } else if (progress.completedStages.indexOf(idx) !== -1) {
+          pip.classList.add("cleared");
+        }
+        stagePipsEl.appendChild(pip);
+      }
+    }
+
     function updateHud() {
       var lvl = state.level;
-      var bankedCount = progress.bankedKeys.length;
-      var holdingNewKey = lvl && lvl.key && lvl.key.collected && progress.bankedKeys.indexOf(state.currentLevelIndex) === -1;
+      var bankedCount = progress.bankedFish.length;
+      var chapterId = lvl ? (lvl.chapter || 0) : 0;
+      var holdingNewFish = lvl && lvl.key && lvl.key.collected && progress.bankedFish.indexOf(chapterId) === -1;
 
-      if (lvl.secret) {
-        lvlLabel.textContent = "GİZLİ BÖLÜM";
-      } else {
-        lvlLabel.textContent = "Bölüm " + (state.currentLevelIndex + 1) + "/" + DR.MAIN_LEVEL_COUNT;
+      if (lvl && lvl.secret) {
+        lvlLabel.textContent = "👑 GİZLİ ODA";
+      } else if (lvl) {
+        var chNum = chapterId + 1;
+        var stNum = lvl.stage || 1;
+        lvlLabel.textContent = "Oda " + chNum + " • " + chNum + "-" + stNum;
       }
-      lvlTitle.textContent = lvl.title;
+
+      renderStagePips(lvl);
+      lvlTitle.textContent = lvl ? lvl.title : "";
       deathLabel.textContent = state.deaths;
-      keyLabel.textContent = bankedCount + "/" + DR.MAIN_LEVEL_COUNT + (holdingNewKey ? " (+1)" : "");
+      keyLabel.textContent = bankedCount + "/" + DR.CHAPTER_COUNT + (holdingNewFish ? " (+1)" : "");
       timerDisplay.textContent = formatTime(state.elapsedSeconds);
       btnMute.textContent = DR.Audio.isMuted() ? "🔇" : "🔊";
     }
 
-    function loadLevel(index) {
+    function loadLevel(index, isRetry) {
       state.currentLevelIndex = index;
       state.level = DR.createLevelState(index);
       state.player = DR.Physics.createPlayer(state.level.spawn);
       state.paused = false;
-      state.bannerTimer = 100;
-      state.isCurrentKeyBanked = progress.bankedKeys.indexOf(index) !== -1;
+      state.hasStarted = true;
+      state.bannerTimer = isRetry ? 0 : 85;
+      state.transitionTimer = isRetry ? 0 : 10;
+      state.isCurrentKeyBanked = progress.bankedFish.indexOf(state.level.chapter || 0) !== -1;
 
       if (DR.Particles) {
         DR.Particles.clear();
@@ -194,106 +239,227 @@
         }
       }
       overlayVictory.classList.add("hidden");
-      overlayLevels.classList.add("hidden");
+      overlayChapterClear.classList.add("hidden");
+      overlayMap.classList.add("hidden");
+      if (btnCloseMap) btnCloseMap.classList.remove("hidden");
 
       updateHud();
     }
 
+    function getChapterStartIndex(chIdx) {
+      if (chIdx >= DR.CHAPTER_COUNT) return DR.SECRET_STAGE_INDEX;
+      var base = chIdx * DR.STAGES_PER_CHAPTER;
+      var maxUnlockedInChapter = Math.min(base + DR.STAGES_PER_CHAPTER - 1, progress.unlockedStage);
+      for (var s = 0; s < DR.STAGES_PER_CHAPTER; s++) {
+        var idx = base + s;
+        if (idx <= progress.unlockedStage && progress.completedStages.indexOf(idx) === -1) {
+          return idx;
+        }
+      }
+      return maxUnlockedInChapter;
+    }
+
+    function isChapterUnlocked(chIdx) {
+      if (chIdx >= DR.CHAPTER_COUNT) {
+        return progress.bankedFish.length >= DR.CHAPTER_COUNT;
+      }
+      return chIdx * DR.STAGES_PER_CHAPTER <= progress.unlockedStage;
+    }
+
+    function renderMap() {
+      if (!mapChaptersEl) return;
+      mapChaptersEl.innerHTML = "";
+      mapDeathsEl.textContent = state.deaths;
+      mapKeysEl.textContent = progress.bankedFish.length + "/" + DR.CHAPTER_COUNT;
+
+      for (var c = 0; c < DR.CHAPTERS.length; c++) {
+        (function (ch) {
+          var isSecret = !!ch.secret;
+          var unlocked = isChapterUnlocked(ch.id);
+          var hasFish = !isSecret && progress.bankedFish.indexOf(ch.id) !== -1;
+
+          var completedInCh = 0;
+          if (!isSecret) {
+            for (var s = 0; s < DR.STAGES_PER_CHAPTER; s++) {
+              if (progress.completedStages.indexOf(ch.id * DR.STAGES_PER_CHAPTER + s) !== -1) {
+                completedInCh++;
+              }
+            }
+          } else if (progress.secretCompleted) {
+            completedInCh = 1;
+          }
+
+          var chCleared = isSecret ? progress.secretCompleted : completedInCh >= DR.STAGES_PER_CHAPTER;
+          var card = document.createElement("div");
+          card.className = "chapter-door" +
+            (ch.id === selectedChapter ? " selected" : "") +
+            (chCleared ? " cleared" : "") +
+            (!unlocked ? " locked" : "") +
+            (isSecret ? " secret-door" : "");
+          card.setAttribute("role", "button");
+          card.tabIndex = unlocked ? 0 : -1;
+
+          var arch = document.createElement("div");
+          arch.className = "door-arch";
+          arch.textContent = unlocked ? (isSecret ? "👑" : String(ch.id + 1)) : "🔒";
+          card.appendChild(arch);
+
+          var meta = document.createElement("div");
+          meta.className = "door-meta";
+          var title = document.createElement("div");
+          title.className = "door-title";
+          title.textContent = unlocked ? ch.name : (isSecret ? "Krallık Kutusu" : "Kilitli Oda");
+          meta.appendChild(title);
+
+          var sub = document.createElement("div");
+          sub.className = "door-sub";
+          if (isSecret) {
+            sub.textContent = unlocked
+              ? (chCleared ? "✅ Tamamlandı" : DR.CHAPTER_COUNT + "/" + DR.CHAPTER_COUNT + " 🐟 ile açıldı!")
+              : DR.CHAPTER_COUNT + "/" + DR.CHAPTER_COUNT + " Altın Balık gerekir";
+          } else {
+            sub.textContent = (hasFish ? "🐟 " : "") + completedInCh + "/" + DR.STAGES_PER_CHAPTER + " sahne";
+          }
+          meta.appendChild(sub);
+          card.appendChild(meta);
+
+          if (!isSecret) {
+            var pips = document.createElement("div");
+            pips.className = "door-pips";
+            for (var p = 0; p < DR.STAGES_PER_CHAPTER; p++) {
+              var stIdx = ch.id * DR.STAGES_PER_CHAPTER + p;
+              var pip = document.createElement("span");
+              pip.className = "door-pip" + (progress.completedStages.indexOf(stIdx) !== -1 ? " done" : "");
+              pips.appendChild(pip);
+            }
+            card.appendChild(pips);
+
+            if (unlocked) {
+              var subRow = document.createElement("div");
+              subRow.className = "door-substages";
+              for (var k = 0; k < DR.STAGES_PER_CHAPTER; k++) {
+                (function (stageIdx, stageNum) {
+                  var pill = document.createElement("button");
+                  pill.type = "button";
+                  pill.className = "substage-pill" +
+                    (progress.completedStages.indexOf(stageIdx) !== -1 ? " done" : "") +
+                    (state.hasStarted && state.currentLevelIndex === stageIdx ? " active" : "");
+                  pill.textContent = String(stageNum);
+                  pill.disabled = stageIdx > progress.unlockedStage;
+                  pill.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    selectedChapter = ch.id;
+                    loadLevel(stageIdx, false);
+                  });
+                  subRow.appendChild(pill);
+                })(ch.id * DR.STAGES_PER_CHAPTER + k, k + 1);
+              }
+              card.appendChild(subRow);
+            }
+          }
+
+          if (unlocked) {
+            card.addEventListener("click", function () {
+              selectedChapter = ch.id;
+              loadLevel(getChapterStartIndex(ch.id), false);
+            });
+          }
+
+          mapChaptersEl.appendChild(card);
+        })(DR.CHAPTERS[c]);
+      }
+    }
+
+    function openMap() {
+      state.paused = true;
+      resetAllInputs();
+      if (state.level && !state.level.secret) {
+        selectedChapter = state.level.chapter || 0;
+      }
+      renderMap();
+      if (btnCloseMap) {
+        btnCloseMap.classList.toggle("hidden", !state.hasStarted);
+      }
+      overlayVictory.classList.add("hidden");
+      overlayChapterClear.classList.add("hidden");
+      overlayMap.classList.remove("hidden");
+    }
+
+    function closeMap() {
+      if (!state.hasStarted) return;
+      overlayMap.classList.add("hidden");
+      if (overlayVictory.classList.contains("hidden") && overlayChapterClear.classList.contains("hidden")) {
+        state.paused = false;
+      }
+    }
+
+    function openChapterClearModal(clearedChapterIdx) {
+      state.paused = true;
+      resetAllInputs();
+      var ch = DR.CHAPTERS[clearedChapterIdx];
+      var hasFish = progress.bankedFish.indexOf(clearedChapterIdx) !== -1;
+      pendingNextChapterIdx = clearedChapterIdx + 1;
+
+      chapterClearTitle.textContent = "ODA " + (clearedChapterIdx + 1) + " TAMAMLANDI!";
+      chapterClearSubtitle.textContent = ch.icon + " " + ch.name + " odasındaki tüm tuzakları aştın!";
+      chapterClearFish.textContent = hasFish
+        ? "🐟 Bu odadaki Altın Balığı kaptın! (" + progress.bankedFish.length + "/" + DR.CHAPTER_COUNT + ")"
+        : "🐟 İpucu: Bu odanın 4. sahnesinde gizli bir Altın Balık var!";
+
+      overlayChapterClear.classList.remove("hidden");
+    }
+
     function openVictoryModal(isSecretClear) {
       state.paused = true;
+      resetAllInputs();
       if (DR.Audio) DR.Audio.playVictory();
 
-      var totalKeys = progress.bankedKeys.length;
-      var hasAllKeys = totalKeys >= DR.MAIN_LEVEL_COUNT;
-      var secretNum = DR.MAIN_LEVEL_COUNT + 1;
+      var totalFish = progress.bankedFish.length;
+      var hasAllFish = totalFish >= DR.CHAPTER_COUNT;
 
       if (isSecretClear) {
         victoryEmoji.textContent = "👑";
         victoryTitle.textContent = "KRAL KEDİ: GERÇEK SON!";
-        victorySubtitle.textContent = DR.MAIN_LEVEL_COUNT + " altın balığı toplayıp Krallık Kutusu'nu da fethettin!";
+        victorySubtitle.textContent = DR.CHAPTER_COUNT + " altın balığı toplayıp Krallık Kutusu'nu da fethettin!";
         vicSecretHint.textContent = "";
         btnPlaySecret.classList.add("hidden");
       } else {
         victoryEmoji.textContent = "🐱";
         victoryTitle.textContent = "KUTUYA SAĞ SALİM ULAŞTIN!";
-        victorySubtitle.textContent = "Tüm tuzakları atlatıp sıcak karton kutuna kavuştun!";
-        if (hasAllKeys) {
-          vicSecretHint.textContent = "✨ " + DR.MAIN_LEVEL_COUNT + "/" + DR.MAIN_LEVEL_COUNT + " Altın Balık tamam! Gizli Bölüm " + secretNum + " açıldı!";
+        victorySubtitle.textContent = DR.CHAPTER_COUNT + " odadaki " + DR.MAIN_LEVEL_COUNT + " trol sahnenin tamamını atlatıp sıcak kutuna kavuştun!";
+        if (hasAllFish) {
+          vicSecretHint.textContent = "✨ " + DR.CHAPTER_COUNT + "/" + DR.CHAPTER_COUNT + " Altın Balık tamam! Gizli Oda: Krallık Kutusu açıldı!";
           btnPlaySecret.classList.remove("hidden");
         } else {
-          vicSecretHint.textContent = "Gizli Bölüm " + secretNum + " (Krallık Kutusu) için " + (DR.MAIN_LEVEL_COUNT - totalKeys) + " altın balık daha toplamalısın.";
+          vicSecretHint.textContent = "Gizli Oda (Krallık Kutusu) için " + (DR.CHAPTER_COUNT - totalFish) + " altın balık daha bulmalısın.";
           btnPlaySecret.classList.add("hidden");
         }
       }
 
       vicDeaths.textContent = state.deaths;
       vicTime.textContent = formatTime(state.elapsedSeconds);
-      vicKeys.textContent = totalKeys + "/" + DR.MAIN_LEVEL_COUNT;
+      vicKeys.textContent = totalFish + "/" + DR.CHAPTER_COUNT;
       overlayVictory.classList.remove("hidden");
     }
 
-    function renderLevelsGrid() {
-      levelsGrid.innerHTML = "";
-      var totalKeys = progress.bankedKeys.length;
-      var secretNum = DR.MAIN_LEVEL_COUNT + 1;
-
-      for (var i = 0; i < DR.LEVEL_BLUEPRINTS.length; i++) {
-        (function (idx) {
-          var bp = DR.LEVEL_BLUEPRINTS[idx];
-          var isSecret = !!bp.secret;
-          var unlocked = isSecret ? totalKeys >= DR.MAIN_LEVEL_COUNT : idx <= progress.unlockedLevel;
-          var completed = isSecret ? progress.secretCompleted : progress.completedLevels.indexOf(idx) !== -1;
-          var hasKey = !isSecret && progress.bankedKeys.indexOf(idx) !== -1;
-
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "level-tile" + (idx === state.currentLevelIndex ? " active" : "") + (isSecret ? " secret-tile" : "");
-          btn.disabled = !unlocked;
-
-          var top = document.createElement("div");
-          top.className = "tile-top";
-          var lbl = document.createElement("span");
-          lbl.textContent = isSecret ? "👑 Gizli Bölüm " + secretNum : "Bölüm " + (idx + 1);
-          var icons = document.createElement("span");
-          icons.textContent = (completed ? "✅ " : "") + (isSecret ? (unlocked ? "🔓" : "🔒 " + DR.MAIN_LEVEL_COUNT + "/" + DR.MAIN_LEVEL_COUNT + " 🐟") : (hasKey ? "🐟" : ""));
-          top.appendChild(lbl);
-          top.appendChild(icons);
-
-          var title = document.createElement("div");
-          title.className = "tile-title";
-          title.textContent = unlocked ? bp.title : "Kilitli";
-
-          btn.appendChild(top);
-          btn.appendChild(title);
-          btn.addEventListener("click", function () {
-            loadLevel(idx);
-          });
-
-          levelsGrid.appendChild(btn);
-        })(i);
+    function tryRestartOnDeath(consumeJump) {
+      if (state.paused || !state.player || !state.player.dead || !state.player.canRestart) {
+        return false;
       }
-    }
-
-    function openLevelsModal() {
-      state.paused = true;
-      renderLevelsGrid();
-      overlayLevels.classList.remove("hidden");
-    }
-
-    function closeLevelsModal() {
-      overlayLevels.classList.add("hidden");
-      if (overlayVictory.classList.contains("hidden")) {
-        state.paused = false;
+      if (consumeJump) {
+        input.jumpJustPressed = false;
+        input.jumpHeld = false;
       }
+      loadLevel(state.currentLevelIndex, true);
+      return true;
     }
 
     var callbacks = {
       onDeath: function () {
         state.deaths++;
+        progress.totalDeaths = state.deaths;
+        saveProgress(progress);
         updateHud();
-      },
-      onRespawn: function () {
-        loadLevel(state.currentLevelIndex);
       },
       onKeyCollected: function () {
         updateHud();
@@ -301,9 +467,10 @@
       onLevelClear: function () {
         var idx = state.currentLevelIndex;
         var lvl = state.level;
+        var chId = lvl.chapter || 0;
 
-        if (lvl.key && lvl.key.collected && progress.bankedKeys.indexOf(idx) === -1) {
-          progress.bankedKeys.push(idx);
+        if (lvl.key && lvl.key.collected && progress.bankedFish.indexOf(chId) === -1) {
+          progress.bankedFish.push(chId);
         }
 
         if (lvl.secret) {
@@ -314,11 +481,11 @@
           return;
         }
 
-        if (progress.completedLevels.indexOf(idx) === -1) {
-          progress.completedLevels.push(idx);
+        if (progress.completedStages.indexOf(idx) === -1) {
+          progress.completedStages.push(idx);
         }
-        if (idx + 1 > progress.unlockedLevel && idx + 1 < DR.MAIN_LEVEL_COUNT) {
-          progress.unlockedLevel = idx + 1;
+        if (idx + 1 > progress.unlockedStage && idx + 1 < DR.MAIN_LEVEL_COUNT) {
+          progress.unlockedStage = idx + 1;
         }
         saveProgress(progress);
 
@@ -327,14 +494,75 @@
         if (idx + 1 >= DR.MAIN_LEVEL_COUNT) {
           updateHud();
           openVictoryModal(false);
+        } else if (lvl.stage === DR.STAGES_PER_CHAPTER) {
+          updateHud();
+          openChapterClearModal(chId);
         } else {
-          loadLevel(idx + 1);
+          loadLevel(idx + 1, false);
         }
       }
     };
 
-    // Keyboard Controls
+    // Keyboard Controls + Any-Key Death Restart + Map Navigation
     window.addEventListener("keydown", function (e) {
+      if (!overlayMap.classList.contains("hidden")) {
+        if (e.code === "Escape") {
+          closeMap();
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          e.preventDefault();
+          for (var nr = selectedChapter + 1; nr < DR.CHAPTERS.length; nr++) {
+            if (isChapterUnlocked(nr)) {
+              selectedChapter = nr;
+              renderMap();
+              break;
+            }
+          }
+        } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          e.preventDefault();
+          for (var nl = selectedChapter - 1; nl >= 0; nl--) {
+            if (isChapterUnlocked(nl)) {
+              selectedChapter = nl;
+              renderMap();
+              break;
+            }
+          }
+        } else if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          if (isChapterUnlocked(selectedChapter)) {
+            loadLevel(getChapterStartIndex(selectedChapter), false);
+          }
+        }
+        return;
+      }
+
+      if (!overlayChapterClear.classList.contains("hidden")) {
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          loadLevel(pendingNextChapterIdx * DR.STAGES_PER_CHAPTER, false);
+        } else if (e.code === "Escape") {
+          openMap();
+        }
+        return;
+      }
+
+      if (!overlayVictory.classList.contains("hidden")) {
+        if (e.code === "Escape") openMap();
+        return;
+      }
+
+      // Death prompt: any non-modifier key restarts immediately
+      if (state.player && state.player.dead && state.player.canRestart && !e.repeat) {
+        var ignored = { ShiftLeft: 1, ShiftRight: 1, ControlLeft: 1, ControlRight: 1, AltLeft: 1, AltRight: 1, MetaLeft: 1, MetaRight: 1, CapsLock: 1, Tab: 1 };
+        if (!ignored[e.code]) {
+          var isJumpOrAction = e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Enter" || e.code === "KeyR";
+          if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
+          if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;
+          e.preventDefault();
+          tryRestartOnDeath(isJumpOrAction);
+          return;
+        }
+      }
+
       if (e.code === "ArrowLeft" || e.code === "KeyA") {
         e.preventDefault();
         input.left = true;
@@ -346,16 +574,14 @@
         if (!input.jumpHeld) input.jumpJustPressed = true;
         input.jumpHeld = true;
       } else if (e.code === "KeyR") {
-        loadLevel(state.currentLevelIndex);
+        loadLevel(state.currentLevelIndex, true);
       } else if (e.code === "KeyM") {
         DR.Audio.toggleMute();
         updateHud();
       } else if (e.code === "KeyF") {
         toggleFullscreen();
       } else if (e.code === "Escape") {
-        if (!overlayLevels.classList.contains("hidden")) {
-          closeLevelsModal();
-        }
+        openMap();
       }
     });
 
@@ -387,8 +613,26 @@
     function unlockAudioOnce() {
       if (DR.Audio && DR.Audio.unlock) DR.Audio.unlock();
     }
-    window.addEventListener("touchstart", unlockAudioOnce, { once: true, passive: true });
+    window.addEventListener("touchstart", function () {
+      state.isTouchDevice = true;
+      unlockAudioOnce();
+    }, { once: true, passive: true });
     window.addEventListener("pointerdown", unlockAudioOnce, { once: true, passive: true });
+
+    // Tap/click on game area restarts immediately on death
+    if (gameContainer) {
+      gameContainer.addEventListener("touchstart", function (e) {
+        if (state.player && state.player.dead && state.player.canRestart && !state.paused) {
+          e.preventDefault();
+          tryRestartOnDeath(true);
+        }
+      }, { passive: false });
+      gameContainer.addEventListener("mousedown", function () {
+        if (state.player && state.player.dead && state.player.canRestart && !state.paused) {
+          tryRestartOnDeath(true);
+        }
+      });
+    }
 
     // Multi-Touch Thumb-Slide D-Pad + Independent Jump Controller
     var touchDpad = document.getElementById("touch-dpad");
@@ -425,6 +669,7 @@
     if (touchDpad) {
       touchDpad.addEventListener("touchstart", function (e) {
         e.preventDefault();
+        if (tryRestartOnDeath(false)) return;
         if (dpadTouchId === null && e.changedTouches.length > 0) {
           var t = e.changedTouches[0];
           dpadTouchId = t.identifier;
@@ -457,6 +702,7 @@
 
       touchDpad.addEventListener("mousedown", function (e) {
         e.preventDefault();
+        if (tryRestartOnDeath(false)) return;
         dpadMouseDown = true;
         updateDpadFromX(e.clientX);
       });
@@ -475,6 +721,7 @@
 
     if (btnJump) {
       var pressJump = function () {
+        if (tryRestartOnDeath(true)) return;
         if (!input.jumpHeld) input.jumpJustPressed = true;
         input.jumpHeld = true;
         btnJump.classList.add("pressed");
@@ -487,6 +734,7 @@
 
       btnJump.addEventListener("touchstart", function (e) {
         e.preventDefault();
+        if (tryRestartOnDeath(true)) return;
         if (jumpTouchId === null && e.changedTouches.length > 0) {
           jumpTouchId = e.changedTouches[0].identifier;
           pressJump();
@@ -533,9 +781,10 @@
     });
 
     // HUD & Modal Buttons
-    btnLevels.addEventListener("click", openLevelsModal);
+    btnMap.addEventListener("click", openMap);
+    btnCloseMap.addEventListener("click", closeMap);
     btnRestart.addEventListener("click", function () {
-      loadLevel(state.currentLevelIndex);
+      loadLevel(state.currentLevelIndex, true);
     });
     btnMute.addEventListener("click", function () {
       DR.Audio.toggleMute();
@@ -543,35 +792,39 @@
     });
     btnFullscreen.addEventListener("click", toggleFullscreen);
 
-    btnCloseLevels.addEventListener("click", closeLevelsModal);
-    btnCloseLevelsFooter.addEventListener("click", closeLevelsModal);
+    btnNextChapter.addEventListener("click", function () {
+      loadLevel(pendingNextChapterIdx * DR.STAGES_PER_CHAPTER, false);
+    });
+    btnClearMap.addEventListener("click", openMap);
 
     btnResetProgress.addEventListener("click", function () {
       progress = {
-        unlockedLevel: 0,
-        completedLevels: [],
-        bankedKeys: [],
-        secretCompleted: false
+        unlockedStage: 0,
+        completedStages: [],
+        bankedFish: [],
+        secretCompleted: false,
+        totalDeaths: 0
       };
       saveProgress(progress);
       state.deaths = 0;
       state.elapsedSeconds = 0;
-      loadLevel(0);
+      state.hasStarted = false;
+      selectedChapter = 0;
+      state.level = DR.createLevelState(0);
+      state.player = DR.Physics.createPlayer(state.level.spawn);
+      updateHud();
+      openMap();
     });
 
     btnPlayAgain.addEventListener("click", function () {
-      state.deaths = 0;
       state.elapsedSeconds = 0;
-      loadLevel(0);
+      loadLevel(0, false);
     });
 
-    btnVicLevels.addEventListener("click", function () {
-      overlayVictory.classList.add("hidden");
-      openLevelsModal();
-    });
+    btnVicMap.addEventListener("click", openMap);
 
     btnPlaySecret.addEventListener("click", function () {
-      loadLevel(DR.MAIN_LEVEL_COUNT);
+      loadLevel(DR.SECRET_STAGE_INDEX, false);
     });
 
     // Fixed-timestep 60Hz Loop with sub-frame interpolation
@@ -584,7 +837,6 @@
       var dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
 
-      // Snap minor ~60Hz rAF timer jitter to prevent 0-step / 2-step micro-stutter
       if (Math.abs(dt - STEP) < 0.0015) {
         dt = STEP;
       }
@@ -604,6 +856,7 @@
           DR.Physics.updateStep(state, input, callbacks);
           input.jumpJustPressed = false;
           if (state.bannerTimer > 0) state.bannerTimer--;
+          if (state.transitionTimer > 0) state.transitionTimer--;
           accumulator -= STEP;
           steps++;
         }
@@ -619,7 +872,10 @@
 
     resizeCanvas();
     updateFullscreenBtn();
-    loadLevel(0);
+    state.level = DR.createLevelState(0);
+    state.player = DR.Physics.createPlayer(state.level.spawn);
+    updateHud();
+    openMap();
     requestAnimationFrame(loop);
   });
 })(window);

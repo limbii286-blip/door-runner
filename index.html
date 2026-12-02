@@ -20,15 +20,16 @@
   <main id="game-wrapper">
     <header id="ui-bar">
       <div class="hud-left">
-        <span class="badge" id="lvl-label">Bölüm 1/35</span>
+        <span class="badge" id="lvl-label">Oda 1 • 1-1</span>
+        <div id="stage-pips" class="stage-pips" aria-label="Oda İlerlemesi"></div>
         <span id="lvl-title">İlk Adım</span>
       </div>
       <div class="hud-right">
         <span class="stat-item" title="Kaybedilen Can">🐾 <strong id="death-count">0</strong></span>
-        <span class="stat-item key-stat" title="Toplanan Altın Balıklar">🐟 <strong id="key-count">0/35</strong></span>
+        <span class="stat-item key-stat" title="Toplanan Altın Balıklar">🐟 <strong id="key-count">0/12</strong></span>
         <span class="stat-item timer-stat" title="Süre">⏱️ <strong id="timer-display">00:00</strong></span>
         <div class="hud-actions">
-          <button type="button" class="hud-btn" id="btn-levels" title="Bölüm Seç">☰</button>
+          <button type="button" class="hud-btn" id="btn-map" title="Ev Haritası (Esc)">🗺️</button>
           <button type="button" class="hud-btn" id="btn-restart" title="Tekrar Başlat (R)">↻</button>
           <button type="button" class="hud-btn" id="btn-mute" title="Ses Aç/Kapa (M)">🔊</button>
           <button type="button" class="hud-btn" id="btn-fullscreen" title="Tam Ekran (F)">⛶</button>
@@ -55,28 +56,47 @@
             </div>
             <div class="stat-box">
               <span class="stat-label">Altın Balık</span>
-              <span class="stat-value key-val" id="vic-keys">0/35</span>
+              <span class="stat-value key-val" id="vic-keys">0/12</span>
             </div>
           </div>
           <p id="vic-secret-hint" class="secret-hint"></p>
           <div class="modal-actions">
-            <button type="button" class="btn-primary btn-secret hidden" id="btn-play-secret">👑 Gizli Bölüm 36: Krallık Kutusu</button>
+            <button type="button" class="btn-primary btn-secret hidden" id="btn-play-secret">👑 Gizli Oda: Krallık Kutusu</button>
             <button type="button" class="btn-primary" id="btn-play-again">Baştan Oyna</button>
-            <button type="button" class="btn-secondary" id="btn-vic-levels">Bölüm Seç</button>
+            <button type="button" class="btn-secondary" id="btn-vic-map">Haritaya Dön</button>
           </div>
         </div>
       </div>
 
-      <div id="overlay-levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
-        <div class="modal-card levels-card">
-          <div class="modal-header">
-            <h2 id="levels-title">Bölüm Seçimi</h2>
-            <button type="button" class="hud-btn" id="btn-close-levels" aria-label="Kapat">✕</button>
+      <div id="overlay-chapter-clear" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="chapter-clear-title">
+        <div class="modal-card chapter-clear-card">
+          <div class="modal-emoji">🚪✨</div>
+          <h2 id="chapter-clear-title">ODA TAMAMLANDI!</h2>
+          <p id="chapter-clear-subtitle"></p>
+          <p id="chapter-clear-fish" class="secret-hint"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="btn-next-chapter">Sonraki Oda →</button>
+            <button type="button" class="btn-secondary" id="btn-clear-map">Haritaya Dön</button>
           </div>
-          <div id="levels-grid" class="levels-grid"></div>
-          <div class="modal-footer">
+        </div>
+      </div>
+
+      <div id="overlay-map" class="overlay" role="dialog" aria-modal="true" aria-labelledby="map-title">
+        <div class="modal-card map-card">
+          <div class="modal-header map-header">
+            <div class="map-title-group">
+              <h2 id="map-title">🐾 PATİ FİRARDA</h2>
+              <div class="map-stats">
+                <span class="stat-item">🐾 <strong id="map-deaths">0</strong></span>
+                <span class="stat-item key-stat">🐟 <strong id="map-keys">0/12</strong></span>
+              </div>
+            </div>
+            <button type="button" class="hud-btn hidden" id="btn-close-map" aria-label="Kapat">✕</button>
+          </div>
+          <div id="map-chapters" class="map-chapters"></div>
+          <div class="modal-footer map-footer">
+            <span class="map-hint">Başlamak için bir odaya dokun veya Space'e bas</span>
             <button type="button" class="btn-danger-ghost" id="btn-reset-progress">İlerlemeyi Sıfırla</button>
-            <button type="button" class="btn-secondary" id="btn-close-levels-footer">Kapat</button>
           </div>
         </div>
       </div>

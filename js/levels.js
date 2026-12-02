@@ -15,1027 +15,1240 @@
     JUMP_BUFFER_FRAMES: 6
   };
 
+  var CHAPTERS = [
+    { id: 0, name: "Kırık Parkeler", icon: "🕳️" },
+    { id: 1, name: "Kaktüs Bahçesi", icon: "🌵" },
+    { id: 2, name: "Daralan Duvarlar", icon: "🧱" },
+    { id: 3, name: "Minder Zıplaması", icon: "🛋️" },
+    { id: 4, name: "Robot Süpürgeler", icon: "🤖" },
+    { id: 5, name: "Utangaç Kutu", icon: "📦" },
+    { id: 6, name: "Baş Dönmesi", icon: "🌀" },
+    { id: 7, name: "Kedi Portalları", icon: "✨" },
+    { id: 8, name: "Karanlık Oda", icon: "🌙" },
+    { id: 9, name: "Kaygan Süt", icon: "🥛" },
+    { id: 10, name: "Kütüphane Tuzağı", icon: "📚" },
+    { id: 11, name: "Büyük Sentez", icon: "🔥" },
+    { id: 12, name: "Krallık Kutusu", icon: "👑", secret: true }
+  ];
+
+  // 12 Chapters x 5 Stages (60 Main) + 1 Secret Crown Finale (Stage 61)
+  // Beat rhythm per chapter: X-1 Intro -> X-2 Variant -> X-3 Twist -> X-4 Escalation (+ Hidden Fish) -> X-5 Synthesis
   var BLUEPRINTS = [
-    // Bölüm 1
+    // =========================================================================
+    // ODA 1: KIRIK PARKELER (Pits & Sliding Gaps)
+    // =========================================================================
     {
-      title: "İlk Adım",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 48, y: 318 },
+      chapter: 0, stage: 1, title: "İlk Adım",
+      invert: false, gravityDir: 1, spawn: { x: 64, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 230, h: 50, type: "solid" },
-        { x: 230, y: 350, w: 120, h: 50, type: "fall", delay: 4 },
-        { x: 350, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 510, y: 350, w: 90, h: 50, type: "fall", delay: 2 },
-        { x: 600, y: 350, w: 200, h: 50, type: "solid" }
+        { x: 0, y: 340, w: 320, h: 60, type: "solid" },
+        { x: 320, y: 340, w: 100, h: 60, type: "fall", delay: 3 },
+        { x: 420, y: 340, w: 380, h: 60, type: "solid" }
       ],
-      spikes: [
-        { x: 232, y: 384, w: 116, h: 16, dir: "up" },
-        { x: 512, y: 384, w: 86, h: 16, dir: "up" }
-      ],
-      door: { x: 720, y: 290, w: 36, h: 60 },
-      key: { x: 280, y: 268 }
+      door: { x: 690, y: 280, w: 36, h: 60 },
+      key: null
     },
-    // Bölüm 2
     {
-      title: "Utangaç Kutu",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 48, y: 318 },
+      chapter: 0, stage: 2, title: "İkinci Şüphe",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
-        { x: 350, y: 274, w: 110, h: 18, type: "solid" }
+        { x: 0, y: 340, w: 220, h: 60, type: "solid" },
+        { x: 220, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        { x: 315, y: 340, w: 155, h: 60, type: "solid" },
+        { x: 470, y: 340, w: 95, h: 60, type: "fall", delay: 1 },
+        { x: 565, y: 340, w: 235, h: 60, type: "solid" }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 0, stage: 3, title: "Kayan Çukur",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 300, h: 60, type: "solid" },
+        { x: 300, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        {
+          x: 395, y: 340, w: 145, h: 60, type: "slide",
+          triggerRect: { x: 260, y: 200, w: 160, h: 150 },
+          triggerOnJump: true, targetX: 465, targetY: 340, speed: 6.5
+        },
+        { x: 540, y: 340, w: 260, h: 60, type: "solid" }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 0, stage: 4, title: "Çürük Tahtalar",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 170, h: 60, type: "solid" },
+        { x: 220, y: 310, w: 80, h: 18, type: "fall", delay: 6 },
+        { x: 350, y: 270, w: 80, h: 18, type: "solid" },
+        { x: 480, y: 310, w: 80, h: 18, type: "fall", delay: 4 },
+        { x: 615, y: 340, w: 185, h: 60, type: "solid" }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: { x: 380, y: 188 }
+    },
+    {
+      chapter: 0, stage: 5, title: "Son Adım Tuzağı",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 180, h: 60, type: "solid" },
+        { x: 180, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        { x: 275, y: 340, w: 125, h: 60, type: "solid" },
+        { x: 400, y: 340, w: 95, h: 60, type: "fall", delay: 1 },
+        {
+          x: 495, y: 340, w: 145, h: 60, type: "slide",
+          triggerX: 545, targetX: 600, targetY: 340, speed: 6
+        },
+        { x: 640, y: 340, w: 160, h: 60, type: "solid" }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 2: KAKTÜS BAHÇESİ (Hidden, Jump-Triggered & Sliding Spikes)
+    // =========================================================================
+    {
+      chapter: 1, stage: 1, title: "Gizli Diken",
+      invert: false, gravityDir: 1, spawn: { x: 60, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
       ],
       spikes: [
         {
-          x: 490, y: 326, w: 34, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 430, y: 250, w: 50, h: 100 }
-        },
-        {
-          x: 240, y: 326, w: 34, h: 24, dir: "up", hidden: true, onlyAfterDoorRuns: true,
-          triggerRect: { x: 280, y: 250, w: 50, h: 100 }
+          x: 375, y: 314, w: 42, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 330, y: 260, w: 70, h: 80 }
         }
       ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 1, stage: 2, title: "Zıplama Tuzağı",
+      invert: false, gravityDir: 1, spawn: { x: 60, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
+      spikes: [
+        { x: 290, y: 314, w: 36, h: 26, dir: "up" },
+        {
+          x: 430, y: 314, w: 46, h: 26, dir: "up", hidden: true,
+          triggerOnJump: true,
+          triggerRect: { x: 230, y: 240, w: 160, h: 110 }
+        }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 1, stage: 3, title: "Alçak Tavan",
+      invert: false, gravityDir: 1, spawn: { x: 60, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 220, y: 215, w: 340, h: 35, type: "solid" }
+      ],
+      spikes: [
+        { x: 290, y: 314, w: 36, h: 26, dir: "up" },
+        {
+          x: 340, y: 250, w: 110, h: 26, dir: "down", hidden: true,
+          triggerRect: { x: 250, y: 245, w: 180, h: 100 }
+        },
+        { x: 465, y: 314, w: 36, h: 26, dir: "up" }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 1, stage: 4, title: "Yürüyen Kaktüs",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 345, y: 265, w: 85, h: 16, type: "solid" }
+      ],
+      spikes: [
+        {
+          x: 560, y: 314, w: 38, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 210, y: 240, w: 120, h: 105 },
+          slideTo: { x: 230, y: 314, speed: 3.4 },
+          slideDelay: 8
+        }
+      ],
+      door: { x: 705, y: 280, w: 36, h: 60 },
+      key: { x: 377, y: 185 }
+    },
+    {
+      chapter: 1, stage: 5, title: "Çukur ve Diken",
+      invert: false, gravityDir: 1, spawn: { x: 54, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 250, h: 60, type: "solid" },
+        { x: 250, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        { x: 345, y: 340, w: 180, h: 60, type: "solid" },
+        { x: 525, y: 340, w: 90, h: 60, type: "fall", delay: 2 },
+        { x: 615, y: 340, w: 185, h: 60, type: "solid" }
+      ],
+      spikes: [
+        {
+          x: 410, y: 314, w: 38, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 350, y: 260, w: 60, h: 85 }
+        },
+        {
+          x: 635, y: 314, w: 36, h: 26, dir: "up", hidden: true,
+          triggerOnJump: true,
+          triggerRect: { x: 480, y: 230, w: 130, h: 115 }
+        }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 3: DARALAN DUVARLAR (Sliding Walls, Dropping Ceilings & Fake Stairs)
+    // =========================================================================
+    {
+      chapter: 2, stage: 1, title: "İnatçı Duvar",
+      invert: false, gravityDir: 1, spawn: { x: 60, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        {
+          x: 450, y: 274, w: 44, h: 66, type: "slide",
+          triggerX: 350, targetX: 290, targetY: 274, speed: 6
+        }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 2, stage: 2, title: "Tavan İniyor",
+      invert: false, gravityDir: 1, spawn: { x: 58, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        {
+          x: 240, y: 40, w: 280, h: 75, type: "slide", crushes: true,
+          triggerRect: { x: 245, y: 200, w: 270, h: 145 },
+          targetX: 240, targetY: 265, speed: 5.5
+        }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 2, stage: 3, title: "Sahte Merdiven",
+      invert: false, gravityDir: 1, spawn: { x: 54, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 220, h: 60, type: "solid" },
+        { x: 220, y: 285, w: 90, h: 55, type: "solid" },
+        { x: 335, y: 235, w: 68, h: 18, type: "fake" },
+        { x: 425, y: 285, w: 100, h: 55, type: "solid" },
+        { x: 525, y: 340, w: 275, h: 60, type: "solid" }
+      ],
+      spikes: [
+        { x: 310, y: 382, w: 115, h: 18, dir: "up" }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 2, stage: 4, title: "Daralan Koridor",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        {
+          x: 180, y: 270, w: 40, h: 70, type: "slide",
+          triggerX: 270, targetX: 270, targetY: 270, speed: 3.5
+        },
+        {
+          x: 590, y: 270, w: 40, h: 70, type: "slide",
+          triggerX: 270, targetX: 500, targetY: 270, speed: 3.5
+        },
+        {
+          x: 345, y: 255, w: 110, h: 18, type: "shrink",
+          triggerX: 335, shrinkSide: "right", minW: 48, shrinkSpeed: 1.5
+        }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: { x: 390, y: 186 }
+    },
+    {
+      chapter: 2, stage: 5, title: "Tavanın Üstü",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 210, h: 60, type: "solid" },
+        { x: 210, y: 340, w: 100, h: 60, type: "fall", delay: 2 },
+        { x: 310, y: 340, w: 240, h: 60, type: "solid" },
+        { x: 550, y: 340, w: 250, h: 60, type: "solid" },
+        {
+          x: 320, y: 60, w: 220, h: 65, type: "slide", crushes: true,
+          triggerRect: { x: 325, y: 200, w: 210, h: 145 },
+          targetX: 320, targetY: 275, speed: 5.5
+        }
+      ],
+      spikes: [
+        {
+          x: 415, y: 249, w: 36, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 380, y: 210, w: 45, h: 65 }
+        }
+      ],
+      door: { x: 705, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 4: MİNDER ZIPLAMASI (Springs, Ceiling Dodges, Troll Weak & Jump-Swap)
+    // =========================================================================
+    {
+      chapter: 3, stage: 1, title: "Yumuşak İniş",
+      invert: false, gravityDir: 1, spawn: { x: 60, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 440, h: 60, type: "solid" },
+        { x: 440, y: 205, w: 360, h: 195, type: "solid" }
+      ],
+      springs: [
+        { x: 330, y: 326, w: 44, h: 14, power: -14.2 }
+      ],
+      door: { x: 690, y: 145, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 3, stage: 2, title: "Tavana Dikkat",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 400, h: 60, type: "solid" },
+        { x: 400, y: 225, w: 400, h: 175, type: "solid" },
+        { x: 245, y: 85, w: 145, h: 28, type: "solid" }
+      ],
+      springs: [
+        { x: 315, y: 326, w: 42, h: 14, power: -14.8 }
+      ],
+      spikes: [
+        {
+          x: 270, y: 113, w: 100, h: 26, dir: "down", hidden: true,
+          triggerRect: { x: 280, y: 160, w: 110, h: 180 }
+        }
+      ],
+      door: { x: 690, y: 165, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 3, stage: 3, title: "Sönük Minder",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 220, h: 60, type: "solid" },
+        { x: 340, y: 340, w: 120, h: 60, type: "solid" },
+        { x: 550, y: 285, w: 250, h: 115, type: "solid" }
+      ],
+      springs: [
+        { x: 165, y: 326, w: 42, h: 14, power: -12.5 },
+        { x: 380, y: 326, w: 42, h: 14, power: -4.2, trollWeak: true }
+      ],
+      spikes: [
+        { x: 220, y: 382, w: 120, h: 18, dir: "up" },
+        { x: 460, y: 382, w: 90, h: 18, dir: "up" }
+      ],
+      door: { x: 700, y: 225, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 3, stage: 4, title: "Renkli Adımlar",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 170, h: 60, type: "solid" },
+        { x: 215, y: 295, w: 85, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 350, y: 250, w: 85, h: 18, type: "jumpSwap", swapGroup: 1 },
+        { x: 485, y: 205, w: 85, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 190, y: 175, w: 80, h: 18, type: "solid" },
+        { x: 635, y: 205, w: 165, h: 195, type: "solid" }
+      ],
+      springs: [
+        { x: 115, y: 326, w: 40, h: 14, power: -13.2 }
+      ],
+      spikes: [
+        { x: 170, y: 382, w: 465, h: 18, dir: "up" }
+      ],
+      door: { x: 710, y: 145, w: 36, h: 60 },
+      key: { x: 220, y: 135 }
+    },
+    {
+      chapter: 3, stage: 5, title: "Minder Sınavı",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 190, h: 60, type: "solid" },
+        { x: 190, y: 340, w: 90, h: 60, type: "fall", delay: 2 },
+        { x: 280, y: 340, w: 160, h: 60, type: "solid" },
+        { x: 440, y: 220, w: 120, h: 180, type: "solid" },
+        { x: 625, y: 220, w: 175, h: 180, type: "solid" },
+        {
+          x: 420, y: 40, w: 160, h: 55, type: "slide", crushes: true,
+          triggerRect: { x: 445, y: 120, w: 115, h: 105 },
+          targetX: 420, targetY: 165, speed: 5
+        }
+      ],
+      springs: [
+        { x: 350, y: 326, w: 42, h: 14, power: -14 }
+      ],
+      spikes: [
+        {
+          x: 645, y: 194, w: 34, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 540, y: 140, w: 100, h: 90 }
+        }
+      ],
+      door: { x: 720, y: 160, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 5: ROBOT SÜPÜRGELER (Patrol, Ambush, Tracking & Rolling Cucumbers)
+    // =========================================================================
+    {
+      chapter: 4, stage: 1, title: "Temizlik Saati",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
+      saws: [
+        { x: 250, y: 324, r: 18, x2: 430, y2: 324, speed: 3.0 },
+        { x: 470, y: 324, r: 18, x2: 630, y2: 324, speed: 3.4 }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 4, stage: 2, title: "Köşe Pususu",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 440, y: 262, w: 90, h: 18, type: "solid" }
+      ],
+      saws: [
+        { x: 220, y: 324, r: 18, x2: 400, y2: 324, speed: 2.8 },
+        {
+          x: 840, y: 324, r: 20, x2: -40, y2: 324, speed: 6.5,
+          ambush: true, oneWay: true, triggerX: 520
+        }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 4, stage: 3, title: "Takipçi Süpürge",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 220, y: 270, w: 95, h: 16, type: "solid" },
+        { x: 420, y: 270, w: 95, h: 16, type: "solid" }
+      ],
+      saws: [
+        { x: 380, y: 324, r: 18, speed: 2.5, followX: true, minX: 160, maxX: 650 }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 4, stage: 4, title: "Salatalık Baskını",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 260, y: 265, w: 95, h: 18, type: "solid" },
+        { x: 480, y: 205, w: 85, h: 18, type: "solid" }
+      ],
+      rollers: [
+        { x: 820, y: 315, r: 15, vx: -5.2, bounce: true, triggerX: 250 },
+        { x: 820, y: 180, r: 14, vx: -4.4, bounce: false, triggerX: 430 }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: { x: 512, y: 145 }
+    },
+    {
+      chapter: 4, stage: 5, title: "Çifte Tehlike",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 230, h: 60, type: "solid" },
+        { x: 230, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        { x: 325, y: 340, w: 475, h: 60, type: "solid" },
+        { x: 435, y: 255, w: 95, h: 16, type: "solid" }
+      ],
+      saws: [
+        { x: 390, y: 324, r: 18, x2: 615, y2: 324, speed: 3.6 }
+      ],
+      rollers: [
+        { x: 825, y: 315, r: 15, vx: -5.4, bounce: true, triggerX: 460 }
+      ],
+      spikes: [
+        {
+          x: 650, y: 314, w: 34, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 580, y: 250, w: 70, h: 90 }
+        }
+      ],
+      door: { x: 725, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 6: UTANGAÇ KUTU (Runaway Box, Level Devil 1-10 Gag & Fake Boxes)
+    // =========================================================================
+    {
+      chapter: 5, stage: 1, title: "Kaçan Kutu",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
       door: {
-        x: 670, y: 290, w: 36, h: 60,
+        x: 640, y: 280, w: 36, h: 60,
         runAway: {
-          triggerDist: 120,
-          targetX: 110,
-          targetY: 290,
+          triggerDist: 105,
+          targetX: 170,
+          targetY: 280,
           speed: 9.5
         }
       },
-      key: { x: 395, y: 215 }
+      key: null
     },
-    // Bölüm 3
     {
-      title: "Kafa Karışık",
-      invert: true,
-      gravityDir: 1,
-      spawn: { x: 48, y: 318 },
+      chapter: 5, stage: 2, title: "İki Kere Zıpla",
+      invert: false, gravityDir: 1, spawn: { x: 54, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 170, h: 50, type: "solid" },
-        { x: 240, y: 300, w: 120, h: 20, type: "solid" },
-        { x: 430, y: 250, w: 120, h: 20, type: "solid" },
-        { x: 550, y: 290, w: 70, h: 18, type: "fake" },
-        { x: 620, y: 330, w: 180, h: 70, type: "solid" }
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
       ],
       spikes: [
-        { x: 170, y: 380, w: 450, h: 20, dir: "up" }
-      ],
-      door: { x: 724, y: 270, w: 36, h: 60 },
-      key: { x: 480, y: 192 }
-    },
-    // Bölüm 4
-    {
-      title: "Göz Yanılması",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 44, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
-        { x: 220, y: 310, w: 90, h: 20, type: "fake" },
-        { x: 210, y: 350, w: 110, h: 50, type: "solid" },
-        { x: 345, y: 280, w: 50, h: 16, type: "solid" },
-        { x: 420, y: 220, w: 90, h: 18, type: "solid" },
         {
-          x: 390, y: 350, w: 130, h: 50, type: "slide",
-          triggerX: 355, targetX: 440, targetY: 350, speed: 6
+          x: 340, y: 314, w: 38, h: 26, dir: "up", hidden: true,
+          onlyAfterDoorWaypoint: 1,
+          slideTo: { x: 180, y: 314, speed: 1.5 },
+          slideDelay: 50
         },
-        { x: 630, y: 350, w: 170, h: 50, type: "solid" }
-      ],
-      spikes: [
-        { x: 150, y: 384, w: 480, h: 16, dir: "up" }
-      ],
-      door: { x: 720, y: 290, w: 36, h: 60 },
-      key: { x: 455, y: 176 }
-    },
-    // Bölüm 5
-    {
-      title: "Temizlik Günü",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 44, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
-        { x: 210, y: 278, w: 90, h: 18, type: "solid" },
-        { x: 470, y: 278, w: 90, h: 18, type: "solid" },
-        { x: 340, y: 210, w: 80, h: 16, type: "solid" }
-      ],
-      saws: [
-        { x: 160, y: 334, r: 18, x2: 360, y2: 334, speed: 3.2 },
-        { x: 410, y: 334, r: 18, x2: 610, y2: 334, speed: 3.6 },
         {
-          x: 830, y: 334, r: 18, x2: 610, y2: 334, speed: 5.5,
-          ambush: true, triggerX: 590
+          x: 520, y: 314, w: 38, h: 26, dir: "up", hidden: true,
+          onlyAfterDoorWaypoint: 2
         }
-      ],
-      door: { x: 725, y: 290, w: 36, h: 60 },
-      key: { x: 370, y: 166 }
-    },
-    // Bölüm 6
-    {
-      title: "İkilem",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 45, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 230, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 420, y: 320, w: 90, h: 18, type: "moving", x2: 560, y2: 320, speed: 2.0 },
-        { x: 670, y: 350, w: 130, h: 50, type: "solid" },
-        { x: 620, y: 265, w: 70, h: 18, type: "solid" },
-        { x: 700, y: 205, w: 100, h: 18, type: "solid" },
-        { x: 160, y: 275, w: 60, h: 16, type: "solid" },
-        { x: 270, y: 205, w: 80, h: 16, type: "solid" }
-      ],
-      spikes: [
-        { x: 160, y: 384, w: 510, h: 16, dir: "up" }
-      ],
-      fakeDoors: [
-        { x: 310, y: 290, w: 36, h: 60 },
-        { x: 735, y: 290, w: 36, h: 60 }
-      ],
-      door: { x: 740, y: 145, w: 36, h: 60 },
-      key: { x: 300, y: 164 }
-    },
-    // Bölüm 7
-    {
-      title: "Tüy Gibi",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 44, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 220, h: 50, type: "solid" },
-        { x: 190, y: 0, w: 390, h: 46, type: "solid" },
-        { x: 560, y: 350, w: 240, h: 50, type: "solid" }
-      ],
-      spikes: [
-        { x: 350, y: 46, w: 36, h: 24, dir: "down" },
-        { x: 220, y: 384, w: 340, h: 16, dir: "up" },
-        {
-          x: 645, y: 326, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 600, y: 260, w: 45, h: 90 }
-        }
-      ],
-      gravityTriggers: [
-        { x: 185, y: 50, w: 35, h: 300, gravityDir: -1 },
-        { x: 550, y: 46, w: 35, h: 300, gravityDir: 1 }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 470, y: 125 }
-    },
-    // Bölüm 8
-    {
-      title: "Zıp Zıp",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 180, h: 50, type: "solid" },
-        { x: 220, y: 210, w: 160, h: 18, type: "solid" },
-        { x: 450, y: 210, w: 130, h: 18, type: "solid" },
-        { x: 390, y: 350, w: 190, h: 50, type: "solid" },
-        { x: 630, y: 210, w: 170, h: 18, type: "solid" }
-      ],
-      springs: [
-        { x: 128, y: 336, w: 34, h: 14, power: -14.2 },
-        { x: 340, y: 196, w: 34, h: 14, power: -4.8, trollWeak: true },
-        { x: 528, y: 336, w: 34, h: 14, power: -13.8 }
-      ],
-      spikes: [
-        { x: 112, y: 0, w: 66, h: 22, dir: "down" },
-        { x: 180, y: 384, w: 210, h: 16, dir: "up" },
-        { x: 580, y: 384, w: 220, h: 16, dir: "up" }
-      ],
-      door: { x: 722, y: 150, w: 36, h: 60 },
-      key: { x: 502, y: 134 }
-    },
-    // Bölüm 9
-    {
-      title: "Güvenli Bölge",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 220, h: 50, type: "solid" },
-        { x: 290, y: 350, w: 210, h: 50, type: "solid" },
-        { x: 370, y: 274, w: 65, h: 16, type: "solid" },
-        { x: 490, y: 170, w: 26, h: 115, type: "solid" },
-        { x: 550, y: 350, w: 50, h: 50, type: "solid" },
-        { x: 600, y: 350, w: 80, h: 50, type: "fall", delay: 3 },
-        { x: 680, y: 350, w: 120, h: 50, type: "solid" }
-      ],
-      fakeCheckpoints: [
-        { x: 325, y: 306, w: 24, h: 44, effect: "explode" },
-        { x: 632, y: 306, w: 24, h: 44, effect: "dropFloor" }
-      ],
-      spikes: [
-        {
-          x: 466, y: 212, w: 24, h: 36, dir: "left", hidden: true,
-          triggerRect: { x: 395, y: 185, w: 68, h: 85 }
-        },
-        { x: 220, y: 384, w: 70, h: 16, dir: "up" },
-        { x: 500, y: 384, w: 50, h: 16, dir: "up" },
-        { x: 600, y: 384, w: 80, h: 16, dir: "up" }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 392, y: 224 }
-    },
-    // Bölüm 10
-    {
-      title: "Ağır Mesai",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
-        { x: 282, y: 276, w: 66, h: 16, type: "solid" },
-        { x: 472, y: 276, w: 94, h: 16, type: "solid" }
-      ],
-      crushers: [
-        { x: 185, y: 0, w: 72, h: 64, maxY: 286, delay: 11, hidden: true, triggerRect: { x: 162, y: 210, w: 115, h: 140 } },
-        { x: 372, y: 0, w: 78, h: 64, maxY: 286, delay: 7, hidden: true, triggerRect: { x: 350, y: 210, w: 118, h: 140 } },
-        { x: 605, y: 0, w: 76, h: 64, maxY: 286, delay: 6, hidden: true, triggerRect: { x: 585, y: 210, w: 110, h: 140 } }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 510, y: 222 }
-    },
-    // Bölüm 11
-    {
-      title: "Kısa Yol",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 220, h: 50, type: "solid" },
-        { x: 310, y: 310, w: 140, h: 18, type: "solid" },
-        { x: 40, y: 165, w: 210, h: 18, type: "solid" },
-        { x: 320, y: 165, w: 150, h: 18, type: "solid" },
-        { x: 540, y: 165, w: 260, h: 18, type: "solid" }
-      ],
-      portals: [
-        { x: 168, y: 298, w: 28, h: 48, targetX: 60, targetY: 120, color: "#4cc9f0" },
-        { x: 422, y: 121, w: 26, h: 44, targetX: 48, targetY: 314, color: "#4cc9f0" },
-        { x: 412, y: 258, w: 28, h: 48, targetX: 560, targetY: 120, color: "#4cc9f0" }
-      ],
-      spikes: [
-        {
-          x: 356, y: 141, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 322, y: 90, w: 36, h: 75 }
-        },
-        { x: 220, y: 384, w: 580, h: 16, dir: "up" }
-      ],
-      door: { x: 726, y: 105, w: 36, h: 60 },
-      key: { x: 354, y: 264 }
-    },
-    // Bölüm 12
-    {
-      title: "Çifte Sürpriz",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 200, h: 50, type: "solid" },
-        { x: 230, y: 320, w: 90, h: 18, type: "moving", x2: 390, y2: 320, speed: 2.1 },
-        { x: 510, y: 350, w: 290, h: 50, type: "solid" }
-      ],
-      crushers: [
-        { x: 595, y: 0, w: 72, h: 62, maxY: 288, delay: 8, hidden: true, triggerRect: { x: 575, y: 210, w: 110, h: 140 } }
-      ],
-      spikes: [
-        { x: 200, y: 384, w: 310, h: 16, dir: "up" }
       ],
       door: {
-        x: 725, y: 290, w: 36, h: 60,
+        x: 340, y: 280, w: 36, h: 60,
         runAway: {
           waypoints: [
-            { triggerDist: 100, targetX: 530, targetY: 290, speed: 9.5 },
-            { triggerDist: 75, targetX: 85, targetY: 290, speed: 10.5 }
+            { triggerDist: 95, targetX: 520, targetY: 280, speed: 9.2 },
+            { triggerDist: 95, targetX: 690, targetY: 280, speed: 9.6 },
+            { triggerDist: 95, targetX: 85, targetY: 280, speed: 10.5 }
           ]
         }
       },
-      key: { x: 345, y: 228 }
+      key: null
     },
-    // Bölüm 13
     {
-      title: "Ters Köşe",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
+      chapter: 5, stage: 3, title: "Hangisi Gerçek?",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 190, h: 50, type: "solid" },
-        { x: 160, y: 0, w: 440, h: 44, type: "solid" },
-        { x: 560, y: 350, w: 240, h: 50, type: "solid" }
-      ],
-      gravityTriggers: [
-        { x: 160, y: 50, w: 34, h: 300, gravityDir: -1 },
-        { x: 562, y: 44, w: 34, h: 306, gravityDir: 1 }
-      ],
-      invertTriggers: [
-        { x: 310, y: 44, w: 30, h: 140, invert: true }
-      ],
-      spikes: [
-        { x: 410, y: 44, w: 34, h: 24, dir: "down" },
-        { x: 190, y: 384, w: 370, h: 16, dir: "up" },
-        {
-          x: 650, y: 326, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 605, y: 260, w: 42, h: 90 }
-        }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 490, y: 118 }
-    },
-    // Bölüm 14
-    {
-      title: "Kapan",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 40, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
-        { x: 150, y: 350, w: 100, h: 50, type: "fall", delay: 3 },
-        { x: 250, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 330, y: 200, w: 150, h: 18, type: "solid" },
-        { x: 550, y: 200, w: 105, h: 18, type: "solid" },
-        { x: 580, y: 350, w: 220, h: 50, type: "solid" }
-      ],
-      springs: [
-        { x: 268, y: 336, w: 34, h: 14, power: -14.0 }
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 260, y: 265, w: 100, h: 18, type: "solid" },
+        { x: 460, y: 205, w: 110, h: 18, type: "solid" }
       ],
       fakeDoors: [
-        { x: 350, y: 290, w: 36, h: 60 }
+        { x: 350, y: 280, w: 36, h: 60 },
+        { x: 695, y: 280, w: 36, h: 60 }
       ],
-      fakeCheckpoints: [
-        { x: 616, y: 156, w: 24, h: 44, effect: "explode" }
-      ],
-      saws: [
-        {
-          x: 830, y: 334, r: 18, x2: 600, y2: 334, speed: 5.8,
-          ambush: true, triggerX: 600
-        }
-      ],
-      spikes: [
-        { x: 150, y: 384, w: 100, h: 16, dir: "up" },
-        { x: 410, y: 384, w: 170, h: 16, dir: "up" }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 575, y: 148 }
+      door: { x: 495, y: 145, w: 36, h: 60 },
+      key: null
     },
-    // Bölüm 15
     {
-      title: "Büyük Kaçış",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 40, y: 318 },
+      chapter: 5, stage: 4, title: "Kutunun Arkası",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 130, h: 50, type: "solid" },
-        { x: 130, y: 350, w: 90, h: 50, type: "fall", delay: 3 },
-        { x: 220, y: 350, w: 165, h: 50, type: "solid" },
-        { x: 445, y: 305, w: 115, h: 20, type: "solid" },
-        { x: 465, y: 232, w: 75, h: 16, type: "solid" },
-        { x: 625, y: 350, w: 175, h: 50, type: "solid" }
-      ],
-      saws: [
-        { x: 240, y: 334, r: 16, x2: 368, y2: 334, speed: 3.0 }
-      ],
-      invertTriggers: [
-        { x: 448, y: 150, w: 30, h: 175, invert: true }
-      ],
-      crushers: [
-        { x: 655, y: 0, w: 68, h: 56, maxY: 294, delay: 8, hidden: true, triggerRect: { x: 635, y: 210, w: 105, h: 140 } }
-      ],
-      spikes: [
-        { x: 130, y: 384, w: 90, h: 16, dir: "up" },
-        { x: 385, y: 384, w: 240, h: 16, dir: "up" }
+        { x: 0, y: 340, w: 300, h: 60, type: "solid" },
+        { x: 300, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        { x: 395, y: 340, w: 405, h: 60, type: "solid" },
+        { x: 660, y: 255, w: 95, h: 18, type: "invisible", oneWayTop: true }
       ],
       door: {
-        x: 730, y: 290, w: 36, h: 60,
+        x: 685, y: 280, w: 36, h: 60,
         runAway: {
           triggerDist: 95,
-          targetX: 270,
-          targetY: 290,
-          speed: 10
+          targetX: 115,
+          targetY: 280,
+          speed: 9.8
         }
       },
-      key: { x: 492, y: 184 }
+      key: { x: 700, y: 190 }
     },
-    // Bölüm 16
     {
-      title: "Asansör Bozuk",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
+      chapter: 5, stage: 5, title: "Kovalamaca",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 140, h: 50, type: "solid" },
-        { x: 185, y: 330, w: 85, h: 18, type: "moving", x2: 185, y2: 180, speed: 2.0 },
-        { x: 305, y: 190, w: 120, h: 18, type: "solid" },
-        { x: 425, y: 190, w: 75, h: 18, type: "fake" },
-        { x: 500, y: 230, w: 130, h: 18, type: "solid" },
-        { x: 675, y: 230, w: 125, h: 18, type: "solid" }
-      ],
-      spikes: [
-        {
-          x: 365, y: 166, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 325, y: 115, w: 38, h: 75 }
-        },
-        { x: 140, y: 384, w: 660, h: 16, dir: "up" }
-      ],
-      crushers: [
-        { x: 530, y: 0, w: 68, h: 58, maxY: 172, delay: 9, hidden: true, triggerRect: { x: 505, y: 130, w: 115, h: 100 } }
-      ],
-      door: { x: 730, y: 170, w: 36, h: 60 },
-      key: { x: 355, y: 122 }
-    },
-    // Bölüm 17
-    {
-      title: "Pusu Hattı",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 490, h: 50, type: "solid" },
-        {
-          x: 490, y: 350, w: 110, h: 50, type: "slide",
-          triggerX: 465, targetX: 540, targetY: 350, speed: 6.2
-        },
-        { x: 690, y: 350, w: 110, h: 50, type: "solid" },
-        { x: 255, y: 274, w: 80, h: 16, type: "solid" }
-      ],
-      spikes: [
-        {
-          x: 200, y: 326, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 155, y: 270, w: 42, h: 80 }
-        },
-        {
-          x: 355, y: 326, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 310, y: 270, w: 42, h: 80 }
-        },
-        { x: 490, y: 384, w: 200, h: 16, dir: "up" }
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 250, y: 265, w: 95, h: 18, type: "solid" }
       ],
       saws: [
-        {
-          x: 830, y: 334, r: 18, x2: 520, y2: 334, speed: 5.8,
-          ambush: true, triggerX: 515
-        }
-      ],
-      door: { x: 732, y: 290, w: 36, h: 60 },
-      key: { x: 285, y: 224 }
-    },
-    // Bölüm 18
-    {
-      title: "Döngü",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 180, h: 50, type: "solid" },
-        { x: 30, y: 145, w: 170, h: 18, type: "solid" },
-        { x: 265, y: 145, w: 150, h: 18, type: "solid" },
-        { x: 435, y: 310, w: 140, h: 18, type: "solid" },
-        { x: 590, y: 145, w: 210, h: 18, type: "solid" }
-      ],
-      portals: [
-        { x: 125, y: 298, w: 28, h: 48, targetX: 50, targetY: 100, color: "#4cc9f0" },
-        { x: 370, y: 93, w: 28, h: 48, targetX: 44, targetY: 314, color: "#4cc9f0" },
-        { x: 535, y: 258, w: 28, h: 48, targetX: 605, targetY: 100, color: "#4cc9f0" }
-      ],
-      spikes: [
-        {
-          x: 665, y: 121, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 625, y: 70, w: 38, h: 75 }
-        },
-        { x: 180, y: 384, w: 620, h: 16, dir: "up" }
-      ],
-      door: { x: 735, y: 85, w: 36, h: 60 },
-      key: { x: 485, y: 260 }
-    },
-    // Bölüm 19
-    {
-      title: "Tavan Arası",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
-        { x: 120, y: 0, w: 480, h: 44, type: "solid" },
-        { x: 565, y: 350, w: 65, h: 50, type: "solid" },
-        { x: 630, y: 350, w: 75, h: 50, type: "fall", delay: 3 },
-        { x: 705, y: 350, w: 95, h: 50, type: "solid" }
-      ],
-      gravityTriggers: [
-        { x: 125, y: 50, w: 30, h: 300, gravityDir: -1 },
-        { x: 570, y: 44, w: 30, h: 306, gravityDir: 1 }
-      ],
-      saws: [
-        { x: 300, y: 62, r: 16, x2: 430, y2: 62, speed: 3.3 }
-      ],
-      spikes: [
-        { x: 235, y: 44, w: 34, h: 24, dir: "down" },
-        { x: 470, y: 44, w: 34, h: 24, dir: "down" },
-        { x: 150, y: 384, w: 415, h: 16, dir: "up" },
-        { x: 630, y: 384, w: 75, h: 16, dir: "up" }
-      ],
-      door: { x: 740, y: 290, w: 36, h: 60 },
-      key: { x: 365, y: 128 }
-    },
-    // Bölüm 20
-    {
-      title: "Zıplama Sınavı",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 140, h: 50, type: "solid" },
-        { x: 190, y: 200, w: 110, h: 18, type: "solid" },
-        { x: 370, y: 200, w: 120, h: 18, type: "solid" },
-        { x: 320, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 540, y: 200, w: 100, h: 18, type: "solid" },
-        { x: 695, y: 200, w: 105, h: 18, type: "solid" }
-      ],
-      springs: [
-        { x: 92, y: 336, w: 34, h: 14, power: -14.2 },
-        { x: 260, y: 186, w: 34, h: 14, power: -4.5, trollWeak: true },
-        { x: 432, y: 336, w: 34, h: 14, power: -14.2 }
-      ],
-      spikes: [
-        { x: 80, y: 0, w: 55, h: 22, dir: "down" },
-        {
-          x: 590, y: 176, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 552, y: 125, w: 36, h: 75 }
-        },
-        { x: 140, y: 384, w: 180, h: 16, dir: "up" },
-        { x: 480, y: 384, w: 320, h: 16, dir: "up" }
-      ],
-      door: { x: 735, y: 140, w: 36, h: 60 },
-      key: { x: 420, y: 136 }
-    },
-    // Bölüm 21
-    {
-      title: "Üçlü Şaka",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 240, h: 50, type: "solid" },
-        { x: 300, y: 350, w: 220, h: 50, type: "solid" },
-        { x: 370, y: 274, w: 65, h: 16, type: "solid" },
-        { x: 580, y: 350, w: 220, h: 50, type: "solid" }
+        { x: 220, y: 324, r: 17, x2: 430, y2: 324, speed: 3.3 }
       ],
       fakeDoors: [
-        { x: 175, y: 290, w: 36, h: 60 },
-        { x: 440, y: 290, w: 36, h: 60 }
-      ],
-      fakeCheckpoints: [
-        { x: 325, y: 306, w: 24, h: 44, effect: "explode" }
-      ],
-      spikes: [
-        { x: 240, y: 384, w: 60, h: 16, dir: "up" },
-        { x: 520, y: 384, w: 60, h: 16, dir: "up" }
-      ],
-      door: {
-        x: 725, y: 290, w: 36, h: 60,
-        runAway: {
-          triggerDist: 95,
-          targetX: 75,
-          targetY: 290,
-          speed: 10.5
-        }
-      },
-      key: { x: 392, y: 224 }
-    },
-    // Bölüm 22
-    {
-      title: "Kitap Yağmuru",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
-        { x: 240, y: 274, w: 58, h: 16, type: "solid" },
-        { x: 505, y: 274, w: 64, h: 16, type: "solid" }
-      ],
-      crushers: [
-        { x: 145, y: 0, w: 68, h: 64, maxY: 286, delay: 9, hidden: true, triggerRect: { x: 125, y: 210, w: 105, h: 140 } },
-        { x: 325, y: 0, w: 68, h: 64, maxY: 286, delay: 8, hidden: true, triggerRect: { x: 305, y: 210, w: 105, h: 140 } },
-        { x: 425, y: 0, w: 68, h: 64, maxY: 286, delay: 7, hidden: true, triggerRect: { x: 405, y: 210, w: 105, h: 140 } },
-        { x: 610, y: 0, w: 72, h: 64, maxY: 286, delay: 6, hidden: true, triggerRect: { x: 590, y: 210, w: 110, h: 140 } }
-      ],
-      invertTriggers: [
-        { x: 398, y: 220, w: 24, h: 130, invert: true }
-      ],
-      door: { x: 732, y: 290, w: 36, h: 60 },
-      key: { x: 527, y: 222 }
-    },
-    // Bölüm 23
-    {
-      title: "Süpürge Ordusu",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
-        { x: 165, y: 274, w: 80, h: 18, type: "solid" },
-        { x: 295, y: 245, w: 85, h: 18, type: "moving", x2: 455, y2: 245, speed: 2.1 },
-        { x: 575, y: 274, w: 80, h: 18, type: "solid" }
-      ],
-      saws: [
-        { x: 120, y: 334, r: 17, x2: 280, y2: 334, speed: 3.1 },
-        { x: 320, y: 334, r: 17, x2: 490, y2: 334, speed: 3.4 },
-        { x: 520, y: 334, r: 17, x2: 670, y2: 334, speed: 3.6 },
-        {
-          x: 830, y: 334, r: 18, x2: 640, y2: 334, speed: 5.8,
-          ambush: true, triggerX: 625
-        }
-      ],
-      door: { x: 732, y: 290, w: 36, h: 60 },
-      key: { x: 395, y: 178 }
-    },
-    // Bölüm 24
-    {
-      title: "Labirent",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
-        { x: 150, y: 350, w: 85, h: 50, type: "fall", delay: 3 },
-        { x: 235, y: 350, w: 140, h: 50, type: "solid" },
-        { x: 35, y: 160, w: 165, h: 18, type: "solid" },
-        { x: 265, y: 160, w: 150, h: 18, type: "solid" },
-        { x: 445, y: 75, w: 24, h: 105, type: "solid" },
-        { x: 460, y: 350, w: 130, h: 50, type: "solid" },
-        { x: 625, y: 210, w: 175, h: 18, type: "solid" }
-      ],
-      portals: [
-        { x: 325, y: 298, w: 28, h: 48, targetX: 55, targetY: 115, color: "#4cc9f0" }
-      ],
-      springs: [
-        { x: 535, y: 336, w: 34, h: 14, power: -13.8 }
+        { x: 280, y: 205, w: 36, h: 60 }
       ],
       spikes: [
         {
-          x: 421, y: 115, w: 24, h: 36, dir: "left", hidden: true,
-          triggerRect: { x: 355, y: 95, w: 62, h: 75 }
-        },
-        { x: 150, y: 384, w: 85, h: 16, dir: "up" },
-        { x: 375, y: 384, w: 85, h: 16, dir: "up" },
-        { x: 590, y: 384, w: 210, h: 16, dir: "up" }
-      ],
-      door: { x: 730, y: 150, w: 36, h: 60 },
-      key: { x: 330, y: 112 }
-    },
-    // Bölüm 25
-    {
-      title: "Son Sınav",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 40, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 125, h: 50, type: "solid" },
-        { x: 125, y: 350, w: 80, h: 50, type: "fall", delay: 3 },
-        { x: 205, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 405, y: 315, w: 80, h: 18, type: "moving", x2: 505, y2: 315, speed: 1.9 },
-        { x: 615, y: 350, w: 185, h: 50, type: "solid" }
-      ],
-      saws: [
-        { x: 225, y: 334, r: 16, x2: 348, y2: 334, speed: 3.1 }
-      ],
-      invertTriggers: [
-        { x: 445, y: 180, w: 26, h: 150, invert: true }
-      ],
-      crushers: [
-        { x: 650, y: 0, w: 68, h: 56, maxY: 294, delay: 8, hidden: true, triggerRect: { x: 632, y: 210, w: 105, h: 140 } }
-      ],
-      spikes: [
-        { x: 125, y: 384, w: 80, h: 16, dir: "up" },
-        { x: 365, y: 384, w: 250, h: 16, dir: "up" }
+          x: 630, y: 314, w: 36, h: 26, dir: "up", hidden: true,
+          onlyAfterDoorWaypoint: 1
+        }
       ],
       door: {
-        x: 732, y: 290, w: 36, h: 60,
+        x: 630, y: 280, w: 36, h: 60,
         runAway: {
           waypoints: [
-            { triggerDist: 95, targetX: 255, targetY: 290, speed: 10 },
-            { triggerDist: 70, targetX: 60, targetY: 290, speed: 10.5 }
+            { triggerDist: 100, targetX: 90, targetY: 280, speed: 10.2 }
           ]
         }
       },
-      key: { x: 475, y: 232 }
+      key: null
     },
-    // Bölüm 26
+
+    // =========================================================================
+    // ODA 7: BAŞ DÖNMESİ (Inverted Controls & Invisible Gravity Flips)
+    // =========================================================================
     {
-      title: "Gece Yarısı",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
+      chapter: 6, stage: 1, title: "Ters Pati",
+      invert: true, gravityDir: 1, spawn: { x: 60, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 230, h: 50, type: "solid" },
-        { x: 230, y: 350, w: 100, h: 50, type: "fall", delay: 3 },
-        { x: 330, y: 350, w: 470, h: 50, type: "solid" },
-        { x: 395, y: 274, w: 80, h: 16, type: "solid" }
+        { x: 0, y: 340, w: 320, h: 60, type: "solid" },
+        { x: 420, y: 340, w: 380, h: 60, type: "solid" }
+      ],
+      spikes: [
+        { x: 320, y: 382, w: 100, h: 18, dir: "up" }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 6, stage: 2, title: "Sürpriz Dönüş",
+      invert: false, gravityDir: 1, spawn: { x: 56, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 320, h: 60, type: "solid" },
+        { x: 425, y: 340, w: 375, h: 60, type: "solid" }
+      ],
+      invertTriggers: [
+        { x: 230, y: 220, w: 35, h: 120, invert: true }
+      ],
+      spikes: [
+        { x: 320, y: 382, w: 105, h: 18, dir: "up" }
+      ],
+      door: { x: 700, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 6, stage: 3, title: "Tavan Yürüyüşü",
+      invert: false, gravityDir: -1, spawn: { x: 60, y: 40 },
+      platforms: [
+        { x: 0, y: 0, w: 330, h: 40, type: "solid" },
+        { x: 430, y: 0, w: 370, h: 40, type: "solid" }
+      ],
+      spikes: [
+        { x: 330, y: 0, w: 100, h: 18, dir: "down" }
+      ],
+      door: { x: 700, y: 40, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 6, stage: 4, title: "Yerçekimi Dalgası",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 280, h: 60, type: "solid" },
+        { x: 220, y: 0, w: 360, h: 40, type: "solid" },
+        { x: 540, y: 340, w: 260, h: 60, type: "solid" }
+      ],
+      gravityTriggers: [
+        { x: 230, y: 240, w: 35, h: 100, gravityDir: -1 },
+        { x: 540, y: 40, w: 35, h: 110, gravityDir: 1 }
+      ],
+      saws: [
+        { x: 320, y: 56, r: 16, x2: 470, y2: 56, speed: 3.1 }
+      ],
+      spikes: [
+        { x: 280, y: 382, w: 260, h: 18, dir: "up" }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: { x: 400, y: 78 }
+    },
+    {
+      chapter: 6, stage: 5, title: "Ters Yüz",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 260, h: 60, type: "solid" },
+        { x: 200, y: 0, w: 360, h: 40, type: "solid" },
+        { x: 520, y: 340, w: 280, h: 60, type: "solid" }
+      ],
+      gravityTriggers: [
+        { x: 210, y: 240, w: 35, h: 100, gravityDir: -1 },
+        { x: 520, y: 40, w: 35, h: 110, gravityDir: 1 }
+      ],
+      invertTriggers: [
+        { x: 360, y: 40, w: 35, h: 110, invert: true }
+      ],
+      spikes: [
+        { x: 260, y: 382, w: 260, h: 18, dir: "up" },
+        {
+          x: 620, y: 314, w: 34, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 560, y: 250, w: 70, h: 90 }
+        }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 8: KEDİ PORTALLARI (Portals, Fake Returns & Maze)
+    // =========================================================================
+    {
+      chapter: 7, stage: 1, title: "İlk Işınlanma",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 290, h: 60, type: "solid" },
+        { x: 460, y: 240, w: 340, h: 160, type: "solid" }
+      ],
+      portals: [
+        { x: 225, y: 290, w: 28, h: 50, targetX: 500, targetY: 205, color: "#4cc9f0" }
+      ],
+      spikes: [
+        { x: 290, y: 382, w: 170, h: 18, dir: "up" }
+      ],
+      door: { x: 715, y: 180, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 7, stage: 2, title: "Geri Dönüş Şakası",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 290, h: 60, type: "solid" },
+        { x: 460, y: 240, w: 340, h: 160, type: "solid" }
+      ],
+      portals: [
+        { x: 225, y: 290, w: 28, h: 50, targetX: 500, targetY: 205, color: "#4cc9f0" },
+        { x: 585, y: 190, w: 28, h: 50, targetX: 60, targetY: 300, color: "#4cc9f0" }
+      ],
+      spikes: [
+        { x: 290, y: 382, w: 170, h: 18, dir: "up" }
+      ],
+      door: { x: 715, y: 180, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 7, stage: 3, title: "Çifte Geçiş",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 210, h: 60, type: "solid" },
+        { x: 290, y: 220, w: 180, h: 18, type: "solid" },
+        { x: 540, y: 340, w: 260, h: 60, type: "solid" }
+      ],
+      portals: [
+        { x: 155, y: 290, w: 28, h: 50, targetX: 310, targetY: 180, color: "#f72585" },
+        { x: 425, y: 170, w: 28, h: 50, targetX: 575, targetY: 300, color: "#4cc9f0" }
+      ],
+      spikes: [
+        { x: 210, y: 382, w: 330, h: 18, dir: "up" }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 7, stage: 4, title: "Yumak Labirenti",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 260, h: 60, type: "solid" },
+        { x: 300, y: 250, w: 180, h: 18, type: "solid" },
+        { x: 130, y: 140, w: 140, h: 18, type: "solid" },
+        { x: 550, y: 340, w: 250, h: 60, type: "solid" }
+      ],
+      portals: [
+        { x: 215, y: 290, w: 26, h: 48, targetX: 330, targetY: 210, color: "#4cc9f0" },
+        { x: 440, y: 202, w: 26, h: 48, targetX: 600, targetY: 300, color: "#f72585" },
+        { x: 380, y: 202, w: 26, h: 48, targetX: 165, targetY: 100, color: "#4cc9f0" }
+      ],
+      spikes: [
+        { x: 260, y: 382, w: 290, h: 18, dir: "up" }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: { x: 220, y: 98 }
+    },
+    {
+      chapter: 7, stage: 5, title: "Portal Pususu",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 240, h: 60, type: "solid" },
+        { x: 420, y: 260, w: 380, h: 140, type: "solid" }
+      ],
+      portals: [
+        { x: 180, y: 290, w: 28, h: 50, targetX: 460, targetY: 220, color: "#4cc9f0" }
+      ],
+      saws: [
+        { x: 500, y: 244, r: 16, x2: 655, y2: 244, speed: 3.1 }
+      ],
+      spikes: [
+        { x: 240, y: 382, w: 180, h: 18, dir: "up" },
+        {
+          x: 685, y: 234, w: 34, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 630, y: 180, w: 60, h: 80 }
+        }
+      ],
+      door: { x: 735, y: 200, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 9: KARANLIK ODA (Lights-Out, Glowing Eyes & Flickering Switches)
+    // =========================================================================
+    {
+      chapter: 8, stage: 1, title: "Elektrik Kesildi",
+      invert: false, gravityDir: 1, spawn: { x: 54, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 290, h: 60, type: "solid" },
+        { x: 290, y: 340, w: 95, h: 60, type: "fall", delay: 3 },
+        { x: 385, y: 340, w: 415, h: 60, type: "solid" }
       ],
       darkTriggers: [
-        { x: 115, y: 200, w: 30, h: 150, darkness: true }
+        { x: 140, y: 220, w: 35, h: 120, darkness: true }
+      ],
+      door: { x: 705, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 8, stage: 2, title: "Kırmızı Gözler",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
+      darkTriggers: [
+        { x: 135, y: 220, w: 35, h: 120, darkness: true }
       ],
       saws: [
-        { x: 370, y: 334, r: 17, x2: 520, y2: 334, speed: 3.1 }
+        { x: 290, y: 324, r: 18, x2: 460, y2: 324, speed: 3.1 },
+        { x: 495, y: 324, r: 18, x2: 650, y2: 324, speed: 3.5 }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 8, stage: 3, title: "Yanıp Sönen Işık",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
+      darkTriggers: [
+        { x: 140, y: 220, w: 35, h: 120, darkness: true },
+        { x: 350, y: 220, w: 35, h: 120, darkness: false },
+        { x: 510, y: 220, w: 35, h: 120, darkness: true }
       ],
       spikes: [
-        { x: 230, y: 384, w: 100, h: 16, dir: "up" },
+        { x: 265, y: 314, w: 36, h: 26, dir: "up" },
         {
-          x: 620, y: 326, w: 32, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 575, y: 265, w: 42, h: 85 }
+          x: 590, y: 314, w: 38, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 530, y: 250, w: 70, h: 90 }
         }
       ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 425, y: 224 }
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
     },
-    // Bölüm 27
     {
-      title: "Süt Döküldü",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
+      chapter: 8, stage: 4, title: "Gölgede Parıltı",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 210, h: 50, type: "ice" },
-        { x: 275, y: 350, w: 190, h: 50, type: "ice" },
-        { x: 320, y: 260, w: 70, h: 16, type: "solid" },
-        { x: 535, y: 350, w: 265, h: 50, type: "ice" },
-        { x: 615, y: 274, w: 65, h: 16, type: "solid" },
-        { x: 700, y: 210, w: 100, h: 18, type: "solid" }
-      ],
-      spikes: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        { x: 390, y: 235, w: 95, h: 18, type: "solid" },
         {
-          x: 390, y: 326, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 345, y: 275, w: 40, h: 75 }
-        },
-        { x: 210, y: 384, w: 65, h: 16, dir: "up" },
-        { x: 465, y: 384, w: 70, h: 16, dir: "up" }
-      ],
-      fakeDoors: [
-        { x: 620, y: 290, w: 36, h: 60 }
-      ],
-      door: { x: 735, y: 150, w: 36, h: 60 },
-      key: { x: 345, y: 210 }
-    },
-    // Bölüm 28
-    {
-      title: "Salatalık Paniği",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 800, h: 50, type: "solid" },
-        { x: 220, y: 274, w: 85, h: 16, type: "solid" },
-        { x: 450, y: 274, w: 85, h: 16, type: "solid" },
-        { x: 335, y: 206, w: 75, h: 16, type: "solid" }
-      ],
-      rollers: [
-        { x: 830, y: 336, r: 14, vx: -5.2, triggerX: 110, bounce: false },
-        { x: 830, y: 336, r: 14, vx: -6.0, triggerX: 330, bounce: true },
-        { x: 560, y: -24, r: 14, vx: -3.2, triggerX: 460, bounce: true }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 362, y: 160 }
-    },
-    // Bölüm 29
-    {
-      title: "Görünmez Engel",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
-        { x: 188, y: 250, w: 34, h: 24, type: "invisible" },
-        { x: 235, y: 350, w: 105, h: 50, type: "solid" },
-        { x: 390, y: 320, w: 58, h: 16, type: "invisible", oneWayTop: true },
-        { x: 470, y: 285, w: 58, h: 16, type: "invisible", oneWayTop: true },
-        { x: 545, y: 320, w: 52, h: 16, type: "invisible", oneWayTop: true },
-        { x: 600, y: 350, w: 200, h: 50, type: "solid" }
-      ],
-      spikes: [
-        { x: 150, y: 384, w: 85, h: 16, dir: "up" },
-        { x: 340, y: 384, w: 260, h: 16, dir: "up" }
-      ],
-      door: { x: 730, y: 290, w: 36, h: 60 },
-      key: { x: 488, y: 232 }
-    },
-    // Bölüm 30
-    {
-      title: "Saat 03:00",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 240, h: 50, type: "solid" },
-        {
-          x: 240, y: 350, w: 120, h: 50, type: "shrink",
-          shrinkSide: "right", minW: 40, shrinkSpeed: 5.5, triggerX: 205
-        },
-        { x: 360, y: 350, w: 180, h: 50, type: "solid" },
-        { x: 410, y: 265, w: 70, h: 16, type: "solid" },
-        { x: 635, y: 350, w: 165, h: 50, type: "solid" }
-      ],
-      speedTriggers: [
-        { x: 100, y: 200, w: 30, h: 150, speedMult: 1.55 }
-      ],
-      spikes: [
-        {
-          x: 450, y: 326, w: 30, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 405, y: 275, w: 40, h: 75 }
-        },
-        { x: 240, y: 384, w: 120, h: 16, dir: "up" },
-        { x: 540, y: 384, w: 95, h: 16, dir: "up" }
-      ],
-      door: {
-        x: 730, y: 290, w: 36, h: 60,
-        runAway: {
-          triggerDist: 95,
-          targetX: 405,
-          targetY: 290,
-          speed: 10.5
+          x: 245, y: 40, w: 120, h: 60, type: "slide", crushes: true,
+          triggerRect: { x: 255, y: 200, w: 100, h: 140 },
+          targetX: 245, targetY: 280, speed: 5
         }
-      },
-      key: { x: 435, y: 215 }
+      ],
+      darkTriggers: [
+        { x: 130, y: 220, w: 35, h: 120, darkness: true }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: { x: 428, y: 175 }
     },
-    // Bölüm 31
     {
-      title: "Rüzgar Tüneli",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
+      chapter: 8, stage: 5, title: "Karanlık Sınavı",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 190, h: 50, type: "solid" },
-        { x: 280, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 320, y: 265, w: 65, h: 16, type: "solid" },
-        { x: 530, y: 350, w: 270, h: 50, type: "solid" }
+        { x: 0, y: 340, w: 220, h: 60, type: "solid" },
+        { x: 220, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        { x: 315, y: 340, w: 150, h: 60, type: "solid" },
+        { x: 465, y: 220, w: 335, h: 180, type: "solid" }
+      ],
+      darkTriggers: [
+        { x: 120, y: 220, w: 35, h: 120, darkness: true }
+      ],
+      springs: [
+        { x: 395, y: 326, w: 42, h: 14, power: -14 }
+      ],
+      saws: [
+        { x: 530, y: 204, r: 16, x2: 675, y2: 204, speed: 3.3 }
+      ],
+      door: { x: 730, y: 160, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 10: KAYGAN SÜT (Milk Ice, Wind Tunnels & 3 AM Zoomies)
+    // =========================================================================
+    {
+      chapter: 9, stage: 1, title: "Dökülen Süt",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 180, h: 60, type: "solid" },
+        { x: 180, y: 340, w: 340, h: 60, type: "ice" },
+        { x: 520, y: 340, w: 90, h: 60, type: "fall", delay: 2 },
+        { x: 610, y: 340, w: 190, h: 60, type: "solid" }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 9, stage: 2, title: "Karşı Rüzgar",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 180, h: 60, type: "solid" },
+        { x: 180, y: 340, w: 390, h: 60, type: "ice" },
+        { x: 570, y: 340, w: 230, h: 60, type: "solid" }
       ],
       windZones: [
-        { x: 180, y: 120, w: 170, h: 230, fx: -1.65, fy: 0 },
-        { x: 430, y: 120, w: 170, h: 230, fx: 1.75, fy: 0 }
+        { x: 240, y: 200, w: 200, h: 140, fx: -1.15, fy: 0 }
       ],
       spikes: [
-        {
-          x: 640, y: 326, w: 32, h: 24, dir: "up", hidden: true,
-          triggerRect: { x: 590, y: 265, w: 44, h: 85 }
-        },
-        { x: 190, y: 384, w: 90, h: 16, dir: "up" },
-        { x: 440, y: 384, w: 90, h: 16, dir: "up" }
+        { x: 475, y: 314, w: 36, h: 26, dir: "up" }
       ],
-      door: { x: 732, y: 290, w: 36, h: 60 },
-      key: { x: 342, y: 214 }
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: null
     },
-    // Bölüm 32
     {
-      title: "Sıra Sende",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
+      chapter: 9, stage: 3, title: "Gece 3 Koşusu",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 130, h: 50, type: "solid" },
-        { x: 185, y: 310, w: 95, h: 18, type: "jumpSwap", swapGroup: 0 },
-        { x: 330, y: 265, w: 95, h: 18, type: "jumpSwap", swapGroup: 1 },
-        { x: 475, y: 220, w: 95, h: 18, type: "jumpSwap", swapGroup: 0 },
-        { x: 615, y: 265, w: 80, h: 18, type: "jumpSwap", swapGroup: 1 },
-        { x: 705, y: 310, w: 95, h: 90, type: "solid" }
-      ],
-      spikes: [
-        { x: 130, y: 384, w: 575, h: 16, dir: "up" }
-      ],
-      door: { x: 742, y: 250, w: 36, h: 60 },
-      key: { x: 512, y: 168 }
-    },
-    // Bölüm 33
-    {
-      title: "Genişleyen Boşluk",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 210, h: 50, type: "solid" },
-        {
-          x: 210, y: 350, w: 100, h: 50, type: "shrink",
-          shrinkSide: "left", minW: 20, shrinkSpeed: 5.5, triggerX: 175
-        },
-        { x: 310, y: 350, w: 170, h: 50, type: "solid" },
-        { x: 360, y: 265, w: 65, h: 16, type: "solid" },
-        {
-          x: 480, y: 350, w: 100, h: 50, type: "shrink",
-          shrinkSide: "right", minW: 20, shrinkSpeed: 5.5, triggerX: 445
-        },
-        { x: 580, y: 350, w: 220, h: 50, type: "solid" }
-      ],
-      crushers: [
-        { x: 360, y: 0, w: 70, h: 64, maxY: 286, delay: 8, hidden: true, triggerRect: { x: 340, y: 210, w: 105, h: 140 } },
-        { x: 645, y: 0, w: 70, h: 64, maxY: 286, delay: 7, hidden: true, triggerRect: { x: 625, y: 210, w: 105, h: 140 } }
-      ],
-      spikes: [
-        { x: 210, y: 384, w: 100, h: 16, dir: "up" },
-        { x: 480, y: 384, w: 100, h: 16, dir: "up" }
-      ],
-      door: { x: 735, y: 290, w: 36, h: 60 },
-      key: { x: 382, y: 210 }
-    },
-    // Bölüm 34
-    {
-      title: "Kör Uçuş",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 42, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 160, h: 50, type: "solid" },
-        { x: 130, y: 0, w: 440, h: 44, type: "solid" },
-        { x: 540, y: 350, w: 260, h: 50, type: "solid" }
-      ],
-      darkTriggers: [
-        { x: 85, y: 200, w: 30, h: 150, darkness: true }
-      ],
-      gravityTriggers: [
-        { x: 135, y: 50, w: 30, h: 300, gravityDir: -1 },
-        { x: 540, y: 44, w: 30, h: 306, gravityDir: 1 }
-      ],
-      rollers: [
-        { x: 830, y: 336, r: 14, vx: -5.4, triggerX: 565, bounce: false }
-      ],
-      spikes: [
-        { x: 270, y: 44, w: 34, h: 24, dir: "down" },
-        { x: 160, y: 384, w: 380, h: 16, dir: "up" }
-      ],
-      door: { x: 732, y: 290, w: 36, h: 60 },
-      key: { x: 415, y: 118 }
-    },
-    // Bölüm 35
-    {
-      title: "Kedi Kıyameti",
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 40, y: 318 },
-      platforms: [
-        { x: 0, y: 350, w: 145, h: 50, type: "solid" },
-        {
-          x: 145, y: 350, w: 85, h: 50, type: "shrink",
-          shrinkSide: "right", minW: 15, shrinkSpeed: 5.5, triggerX: 115
-        },
-        { x: 230, y: 350, w: 130, h: 50, type: "solid" },
-        { x: 405, y: 305, w: 85, h: 18, type: "jumpSwap", swapGroup: 0 },
-        { x: 525, y: 265, w: 85, h: 18, type: "jumpSwap", swapGroup: 1 },
-        { x: 640, y: 350, w: 160, h: 50, type: "solid" }
+        { x: 0, y: 340, w: 220, h: 60, type: "solid" },
+        { x: 220, y: 340, w: 380, h: 60, type: "ice" },
+        { x: 600, y: 340, w: 200, h: 60, type: "solid" }
       ],
       speedTriggers: [
-        { x: 240, y: 200, w: 30, h: 150, speedMult: 1.4 }
+        { x: 170, y: 240, w: 35, h: 100, speedMult: 1.4 }
       ],
-      crushers: [
-        { x: 665, y: 0, w: 66, h: 60, maxY: 290, delay: 8, hidden: true, triggerRect: { x: 645, y: 210, w: 100, h: 140 } }
+      spikes: [
+        { x: 380, y: 314, w: 36, h: 26, dir: "up" },
+        {
+          x: 615, y: 314, w: 36, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 550, y: 240, w: 70, h: 100 }
+        }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 9, stage: 4, title: "Olta ve Süt",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 160, h: 60, type: "solid" },
+        { x: 160, y: 340, w: 420, h: 60, type: "ice" },
+        { x: 340, y: 255, w: 95, h: 18, type: "solid" },
+        { x: 580, y: 340, w: 220, h: 60, type: "solid" }
+      ],
+      windZones: [
+        { x: 220, y: 260, w: 180, h: 80, fx: 1.25, fy: 0 }
+      ],
+      fakeCheckpoints: [
+        { x: 490, y: 296, w: 24, h: 44, effect: "explode" }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: { x: 378, y: 195 }
+    },
+    {
+      chapter: 9, stage: 5, title: "Kaygan Baskın",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 170, h: 60, type: "solid" },
+        { x: 170, y: 340, w: 300, h: 60, type: "ice" },
+        { x: 470, y: 340, w: 90, h: 60, type: "fall", delay: 2 },
+        { x: 560, y: 340, w: 240, h: 60, type: "solid" }
+      ],
+      windZones: [
+        { x: 200, y: 220, w: 150, h: 120, fx: -1.0, fy: 0 }
       ],
       rollers: [
-        { x: 830, y: 336, r: 14, vx: -5.6, triggerX: 650, bounce: false }
+        { x: 820, y: 315, r: 15, vx: -5.2, bounce: true, triggerX: 350 }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 11: KÜTÜPHANE TUZAĞI (Stealth Book Crushers, Invisible & JumpSwap)
+    // =========================================================================
+    {
+      chapter: 10, stage: 1, title: "Düşen Kitaplar",
+      invert: false, gravityDir: 1, spawn: { x: 54, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
+      crushers: [
+        {
+          x: 330, y: 0, w: 58, h: 58, maxY: 282, delay: 8, hidden: true,
+          triggerRect: { x: 310, y: 220, w: 90, h: 120 }
+        }
+      ],
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 10, stage: 2, title: "Sahte Olta",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" }
+      ],
+      crushers: [
+        {
+          x: 240, y: 0, w: 56, h: 56, maxY: 284, delay: 7, hidden: true,
+          triggerRect: { x: 225, y: 220, w: 85, h: 120 }
+        },
+        {
+          x: 520, y: 0, w: 56, h: 56, maxY: 284, delay: 7, hidden: true,
+          triggerRect: { x: 505, y: 220, w: 85, h: 120 }
+        }
+      ],
+      fakeCheckpoints: [
+        { x: 390, y: 296, w: 24, h: 44, effect: "explode" }
+      ],
+      door: { x: 715, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 10, stage: 3, title: "Görünmez Köprü",
+      invert: false, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 220, h: 60, type: "solid" },
+        { x: 290, y: 340, w: 140, h: 20, type: "invisible", oneWayTop: true },
+        { x: 270, y: 255, w: 50, h: 22, type: "invisible" },
+        { x: 510, y: 340, w: 290, h: 60, type: "solid" }
       ],
       spikes: [
-        { x: 145, y: 384, w: 85, h: 16, dir: "up" },
-        { x: 360, y: 384, w: 280, h: 16, dir: "up" }
+        { x: 220, y: 382, w: 290, h: 18, dir: "up" }
       ],
-      door: { x: 735, y: 290, w: 36, h: 60 },
-      key: { x: 555, y: 214 }
+      door: { x: 710, y: 280, w: 36, h: 60 },
+      key: null
     },
-    // Gizli Bölüm 36 (Gerçek Final)
     {
-      title: "Krallık Kutusu",
-      secret: true,
-      invert: false,
-      gravityDir: 1,
-      spawn: { x: 44, y: 318 },
+      chapter: 10, stage: 4, title: "Gizli Raf",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
       platforms: [
-        { x: 0, y: 350, w: 150, h: 50, type: "solid" },
-        { x: 130, y: 0, w: 250, h: 44, type: "solid" },
-        { x: 370, y: 350, w: 110, h: 50, type: "solid" },
-        { x: 480, y: 350, w: 85, h: 50, type: "fall", delay: 3 },
-        { x: 565, y: 350, w: 235, h: 50, type: "solid" },
-        { x: 655, y: 215, w: 125, h: 18, type: "solid" }
+        { x: 0, y: 340, w: 800, h: 60, type: "solid" },
+        {
+          x: 375, y: 258, w: 110, h: 18, type: "shrink",
+          triggerX: 390, shrinkSide: "right", minW: 44, shrinkSpeed: 1.5
+        }
       ],
-      gravityTriggers: [
-        { x: 130, y: 50, w: 30, h: 300, gravityDir: -1 },
-        { x: 365, y: 44, w: 30, h: 306, gravityDir: 1 }
+      crushers: [
+        {
+          x: 240, y: 0, w: 56, h: 56, maxY: 284, delay: 7, hidden: true,
+          triggerRect: { x: 225, y: 220, w: 85, h: 120 }
+        },
+        {
+          x: 565, y: 0, w: 56, h: 56, maxY: 284, delay: 7, hidden: true,
+          triggerRect: { x: 550, y: 220, w: 85, h: 120 }
+        }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: { x: 420, y: 192 }
+    },
+    {
+      chapter: 10, stage: 5, title: "Kütüphane Kaosu",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 180, h: 60, type: "solid" },
+        { x: 230, y: 290, w: 90, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 370, y: 245, w: 90, h: 18, type: "jumpSwap", swapGroup: 1 },
+        { x: 510, y: 340, w: 290, h: 60, type: "solid" }
+      ],
+      crushers: [
+        {
+          x: 590, y: 0, w: 56, h: 56, maxY: 284, delay: 7, hidden: true,
+          triggerRect: { x: 575, y: 220, w: 85, h: 120 }
+        }
       ],
       saws: [
-        { x: 185, y: 62, r: 16, x2: 345, y2: 62, speed: 3.4 }
-      ],
-      springs: [
-        { x: 598, y: 336, w: 34, h: 14, power: -13.6 }
-      ],
-      fakeDoors: [
-        { x: 725, y: 290, w: 36, h: 60 }
+        { x: 300, y: 324, r: 17, speed: 2.4, followX: true, minX: 200, maxX: 480 }
       ],
       spikes: [
-        { x: 150, y: 384, w: 220, h: 16, dir: "up" },
-        { x: 480, y: 384, w: 85, h: 16, dir: "up" }
+        { x: 180, y: 382, w: 330, h: 18, dir: "up" }
+      ],
+      door: { x: 725, y: 280, w: 36, h: 60 },
+      key: null
+    },
+
+    // =========================================================================
+    // ODA 12: BÜYÜK SENTEZ (Multi-Mechanic Gauntlet & Grand Finale)
+    // =========================================================================
+    {
+      chapter: 11, stage: 1, title: "Ters ve Kırık",
+      invert: true, gravityDir: 1, spawn: { x: 52, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 250, h: 60, type: "solid" },
+        { x: 250, y: 340, w: 95, h: 60, type: "fall", delay: 2 },
+        {
+          x: 345, y: 340, w: 165, h: 60, type: "slide",
+          triggerRect: { x: 210, y: 210, w: 160, h: 140 },
+          triggerOnJump: true, targetX: 425, targetY: 340, speed: 5.5
+        },
+        { x: 510, y: 340, w: 290, h: 60, type: "solid" }
+      ],
+      spikes: [
+        {
+          x: 615, y: 314, w: 36, h: 26, dir: "up", hidden: true,
+          triggerOnJump: true,
+          triggerRect: { x: 470, y: 230, w: 130, h: 115 }
+        }
+      ],
+      door: { x: 720, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 11, stage: 2, title: "Tavan ve Süpürge",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 250, h: 60, type: "solid" },
+        { x: 200, y: 0, w: 380, h: 40, type: "solid" },
+        { x: 540, y: 340, w: 260, h: 60, type: "solid" }
+      ],
+      gravityTriggers: [
+        { x: 210, y: 240, w: 35, h: 100, gravityDir: -1 },
+        { x: 540, y: 40, w: 35, h: 110, gravityDir: 1 }
+      ],
+      saws: [
+        { x: 300, y: 56, r: 16, x2: 470, y2: 56, speed: 3.3 }
+      ],
+      spikes: [
+        { x: 250, y: 382, w: 290, h: 18, dir: "up" },
+        {
+          x: 640, y: 314, w: 34, h: 26, dir: "up", hidden: true,
+          triggerRect: { x: 590, y: 250, w: 60, h: 90 }
+        }
+      ],
+      door: { x: 725, y: 280, w: 36, h: 60 },
+      key: null
+    },
+    {
+      chapter: 11, stage: 3, title: "Portalda Kutu",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 310, h: 60, type: "solid" },
+        { x: 440, y: 340, w: 360, h: 60, type: "solid" }
+      ],
+      portals: [
+        { x: 240, y: 290, w: 28, h: 50, targetX: 470, targetY: 300, color: "#4cc9f0" }
+      ],
+      spikes: [
+        { x: 310, y: 382, w: 130, h: 18, dir: "up" },
+        {
+          x: 685, y: 314, w: 36, h: 26, dir: "up", hidden: true,
+          onlyAfterDoorWaypoint: 1
+        }
+      ],
+      door: {
+        x: 685, y: 280, w: 36, h: 60,
+        runAway: {
+          waypoints: [
+            { triggerDist: 95, targetX: 95, targetY: 280, speed: 10.2 }
+          ]
+        }
+      },
+      key: null
+    },
+    {
+      chapter: 11, stage: 4, title: "Karanlık Süt",
+      invert: false, gravityDir: 1, spawn: { x: 50, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 165, h: 60, type: "solid" },
+        { x: 165, y: 340, w: 280, h: 60, type: "ice" },
+        { x: 445, y: 215, w: 355, h: 185, type: "solid" },
+        { x: 240, y: 175, w: 90, h: 18, type: "solid" }
+      ],
+      darkTriggers: [
+        { x: 120, y: 220, w: 35, h: 120, darkness: true }
+      ],
+      springs: [
+        { x: 390, y: 326, w: 42, h: 14, power: -14.2 }
+      ],
+      saws: [
+        { x: 510, y: 199, r: 16, x2: 655, y2: 199, speed: 3.3 }
+      ],
+      door: { x: 725, y: 155, w: 36, h: 60 },
+      key: { x: 275, y: 115 }
+    },
+    {
+      chapter: 11, stage: 5, title: "Büyük Final",
+      invert: false, gravityDir: 1, spawn: { x: 48, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 170, h: 60, type: "solid" },
+        { x: 170, y: 340, w: 85, h: 60, type: "fall", delay: 2 },
+        { x: 255, y: 340, w: 175, h: 60, type: "solid" },
+        { x: 430, y: 220, w: 120, h: 180, type: "solid" },
+        { x: 550, y: 340, w: 250, h: 60, type: "solid" },
+        {
+          x: 430, y: 40, w: 120, h: 55, type: "slide", crushes: true,
+          triggerRect: { x: 440, y: 120, w: 100, h: 105 },
+          targetX: 430, targetY: 165, speed: 5
+        }
+      ],
+      springs: [
+        { x: 350, y: 326, w: 40, h: 14, power: -14 },
+        { x: 565, y: 326, w: 40, h: 14, power: -14 }
+      ],
+      saws: [
+        { x: 615, y: 324, r: 16, x2: 715, y2: 324, speed: 3.1 }
+      ],
+      spikes: [
+        {
+          x: 715, y: 314, w: 34, h: 26, dir: "up", hidden: true,
+          onlyAfterDoorWaypoint: 1
+        }
+      ],
+      door: {
+        x: 725, y: 280, w: 36, h: 60,
+        runAway: {
+          waypoints: [
+            { triggerDist: 90, targetX: 60, targetY: 280, speed: 10.5 }
+          ]
+        }
+      },
+      key: null
+    },
+
+    // =========================================================================
+    // GİZLİ ODA 13: KRALLIK KUTUSU (12/12 Altın Balık ile açılır)
+    // =========================================================================
+    {
+      chapter: 12, stage: 1, title: "Krallık Kutusu",
+      secret: true, invert: false, gravityDir: 1, spawn: { x: 46, y: 314 },
+      platforms: [
+        { x: 0, y: 340, w: 160, h: 60, type: "solid" },
+        { x: 205, y: 295, w: 85, h: 18, type: "jumpSwap", swapGroup: 0 },
+        { x: 335, y: 245, w: 85, h: 18, type: "jumpSwap", swapGroup: 1 },
+        { x: 465, y: 340, w: 135, h: 60, type: "solid" },
+        { x: 640, y: 215, w: 160, h: 185, type: "solid" }
+      ],
+      springs: [
+        { x: 540, y: 326, w: 40, h: 14, power: -14.2 }
+      ],
+      fakeDoors: [
+        { x: 490, y: 280, w: 36, h: 60 }
+      ],
+      spikes: [
+        { x: 160, y: 382, w: 305, h: 18, dir: "up" },
+        { x: 600, y: 382, w: 40, h: 18, dir: "up" }
       ],
       door: { x: 705, y: 155, w: 36, h: 60, golden: true },
       key: null
     }
   ];
 
+  root.DoorRunner.CHAPTERS = CHAPTERS;
+  root.DoorRunner.CHAPTER_COUNT = 12;
+  root.DoorRunner.STAGES_PER_CHAPTER = 5;
   root.DoorRunner.LEVEL_BLUEPRINTS = BLUEPRINTS;
-  root.DoorRunner.MAIN_LEVEL_COUNT = 35;
+  root.DoorRunner.MAIN_LEVEL_COUNT = 60;
+  root.DoorRunner.SECRET_STAGE_INDEX = 60;
 
   root.DoorRunner.createLevelState = function (index) {
     var bp = BLUEPRINTS[index] || BLUEPRINTS[0];
@@ -1050,6 +1263,7 @@
 
     clone.platforms = (clone.platforms || []).map(function (p) {
       if (p.type === "jumpSwap") clone.hasJumpSwap = true;
+      var wps = Array.isArray(p.waypoints) ? p.waypoints : null;
       return {
         x: p.x,
         y: p.y,
@@ -1080,26 +1294,16 @@
         speed: p.speed || 2,
         dir: 1,
         triggerX: p.triggerX,
+        triggerRect: p.triggerRect || null,
+        triggerOnJump: !!p.triggerOnJump,
+        crushes: !!p.crushes,
         targetX: p.targetX,
         targetY: p.targetY,
-        hasLeftNeighbor: false,
-        hasRightNeighbor: false
+        waypoints: wps,
+        waypointIndex: 0,
+        waitTimer: 0
       };
     });
-
-    for (var i = 0; i < clone.platforms.length; i++) {
-      var a = clone.platforms[i];
-      if (a.type === "moving" || a.type === "invisible" || a.type === "jumpSwap") continue;
-      for (var j = 0; j < clone.platforms.length; j++) {
-        if (i === j) continue;
-        var b = clone.platforms[j];
-        if (b.type === "moving" || b.type === "invisible" || b.type === "jumpSwap") continue;
-        if (a.y === b.y && a.h === b.h) {
-          if (b.x + b.w === a.x) a.hasLeftNeighbor = true;
-          if (a.x + a.w === b.x) a.hasRightNeighbor = true;
-        }
-      }
-    }
 
     clone.spikes = (clone.spikes || []).map(function (s) {
       var dir = s.dir || "up";
@@ -1119,6 +1323,8 @@
         dir: dir,
         hidden: !!s.hidden,
         onlyAfterDoorRuns: !!s.onlyAfterDoorRuns,
+        onlyAfterDoorWaypoint: s.onlyAfterDoorWaypoint || 0,
+        triggerOnJump: !!s.triggerOnJump,
         triggerRect: s.triggerRect || null,
         triggered: false,
         curX: startX,
@@ -1126,7 +1332,11 @@
         prevX: startX,
         prevY: startY,
         targetX: s.x,
-        targetY: s.y
+        targetY: s.y,
+        speed: s.speed || 5,
+        slideTo: s.slideTo || null,
+        slideDelay: s.slideDelay || 0,
+        slideActive: false
       };
     });
 
@@ -1146,6 +1356,11 @@
         angle: 0,
         prevAngle: 0,
         ambush: !!saw.ambush,
+        oneWay: !!saw.oneWay,
+        done: false,
+        followX: !!saw.followX,
+        minX: saw.minX !== undefined ? saw.minX : 0,
+        maxX: saw.maxX !== undefined ? saw.maxX : 800,
         triggered: !saw.ambush,
         triggerX: saw.triggerX
       };
