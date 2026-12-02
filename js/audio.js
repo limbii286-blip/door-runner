@@ -21,6 +21,7 @@
 
   var POOLS = {};
   var POOL_SIZE = 2;
+  var MASTER_VOLUME = 0.75;
   var deathToggle = 0;
   var unlocked = false;
 
@@ -53,7 +54,8 @@
     try {
       audioEl.pause();
       audioEl.currentTime = 0;
-      audioEl.volume = Math.max(0, Math.min(1, volume !== undefined ? volume : 0.75));
+      var baseVol = volume !== undefined ? volume : 0.75;
+      audioEl.volume = Math.max(0, Math.min(1, baseVol * MASTER_VOLUME));
       audioEl.playbackRate = playbackRate || 1;
       if ("preservesPitch" in audioEl) audioEl.preservesPitch = false;
       if ("mozPreservesPitch" in audioEl) audioEl.mozPreservesPitch = false;
