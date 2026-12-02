@@ -50,7 +50,6 @@
     // HUD Elements
     var lvlLabel = document.getElementById("lvl-label");
     var stagePipsEl = document.getElementById("stage-pips");
-    var lvlTitle = document.getElementById("lvl-title");
     var deathLabel = document.getElementById("death-count");
     var keyLabel = document.getElementById("key-count");
     var timerDisplay = document.getElementById("timer-display");
@@ -101,8 +100,6 @@
       paused: true,
       hasStarted: false,
       tick: 0,
-      bannerTimer: 0,
-      transitionTimer: 0,
       isCurrentKeyBanked: false,
       isTouchDevice: !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches),
       dpr: 1,
@@ -214,7 +211,6 @@
       }
 
       renderStagePips(lvl);
-      lvlTitle.textContent = lvl ? lvl.title : "";
       deathLabel.textContent = state.deaths;
       keyLabel.textContent = bankedCount + "/" + DR.CHAPTER_COUNT + (holdingNewFish ? " (+1)" : "");
       timerDisplay.textContent = formatTime(state.elapsedSeconds);
@@ -227,8 +223,6 @@
       state.player = DR.Physics.createPlayer(state.level.spawn);
       state.paused = false;
       state.hasStarted = true;
-      state.bannerTimer = isRetry ? 0 : 85;
-      state.transitionTimer = isRetry ? 0 : 10;
       state.isCurrentKeyBanked = progress.bankedFish.indexOf(state.level.chapter || 0) !== -1;
 
       if (DR.Particles) {
@@ -855,8 +849,6 @@
         while (accumulator >= STEP && steps < 4) {
           DR.Physics.updateStep(state, input, callbacks);
           input.jumpJustPressed = false;
-          if (state.bannerTimer > 0) state.bannerTimer--;
-          if (state.transitionTimer > 0) state.transitionTimer--;
           accumulator -= STEP;
           steps++;
         }

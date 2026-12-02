@@ -1082,27 +1082,6 @@
     ctx.restore();
   }
 
-  function drawBanner(ctx, state, width) {
-    if (state.bannerTimer <= 0) return;
-    var alpha = Math.min(1, state.bannerTimer / 25);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = "rgba(14, 19, 34, 0.82)";
-    drawRoundedRect(ctx, width * 0.5 - 170, 14, 340, 34, 8);
-    ctx.fill();
-
-    ctx.font = "bold 14px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = state.level.secret ? "#ffd166" : "#ff9f43";
-    var chNum = (state.level.chapter || 0) + 1;
-    var stNum = state.level.stage || 1;
-    var label = state.level.secret
-      ? "👑 GİZLİ ODA: " + state.level.title
-      : "Oda " + chNum + " • " + chNum + "-" + stNum + " — " + state.level.title;
-    ctx.fillText(label, width * 0.5, 36);
-    ctx.restore();
-  }
-
   function drawDeathPrompt(ctx, state, width, height) {
     if (!state.player || !state.player.dead || !state.player.canRestart || state.paused) return;
     var pulse = 0.78 + Math.sin(state.tick * 0.14) * 0.22;
@@ -1125,13 +1104,6 @@
     ctx.fillStyle = "#eef2fb";
     ctx.fillText(msg, width * 0.5, height - 29);
     ctx.restore();
-  }
-
-  function drawTransition(ctx, state, width, height) {
-    if (!state.transitionTimer || state.transitionTimer <= 0) return;
-    var alpha = Math.min(1, state.transitionTimer / 10);
-    ctx.fillStyle = "rgba(11, 14, 24, " + alpha.toFixed(2) + ")";
-    ctx.fillRect(0, 0, width, height);
   }
 
   root.DoorRunner.Renderer = {
@@ -1193,12 +1165,10 @@
 
       ctx.restore();
 
-      if (state.bannerTimer > 0 || (state.player && state.player.dead && state.player.canRestart) || state.transitionTimer > 0) {
+      if (state.player && state.player.dead && state.player.canRestart) {
         ctx.save();
         ctx.setTransform(sx, 0, 0, sy, 0, 0);
-        drawBanner(ctx, state, CFG.WIDTH);
         drawDeathPrompt(ctx, state, CFG.WIDTH, CFG.HEIGHT);
-        drawTransition(ctx, state, CFG.WIDTH, CFG.HEIGHT);
         ctx.restore();
       }
     }
