@@ -770,7 +770,7 @@
     }
     ctx.scale(faceDir, 1);
 
-    if (state.skin === "eko" && ekoLoaded) {
+    if (state.skin === "eko" && (ekoLoaded || (ekoImg.complete && ekoImg.naturalWidth > 0))) {
       var frame;
       if (!player.grounded) {
         frame = (player.vy * lvl.gravityDir < -1.5) ? EKO_FRAMES[5] : EKO_FRAMES[6];

@@ -88,8 +88,15 @@
     var mapKeysEl = document.getElementById("map-keys");
     var btnCloseMap = document.getElementById("btn-close-map");
     var btnResetProgress = document.getElementById("btn-reset-progress");
+
+    var overlaySkins = document.getElementById("overlay-skins");
+    var btnOpenSkins = document.getElementById("btn-open-skins");
+    var btnCloseSkins = document.getElementById("btn-close-skins");
+    var btnSkinsDone = document.getElementById("btn-skins-done");
     var btnSkinClassic = document.getElementById("skin-classic");
     var btnSkinEko = document.getElementById("skin-eko");
+    var skinStatusClassic = document.getElementById("skin-status-classic");
+    var skinStatusEko = document.getElementById("skin-status-eko");
 
     var progress = loadProgress();
     var selectedChapter = Math.min(DR.CHAPTER_COUNT - 1, Math.floor(progress.unlockedStage / DR.STAGES_PER_CHAPTER));
@@ -504,6 +511,20 @@
 
     // Keyboard Controls + Any-Key Death Restart + Map Navigation
     window.addEventListener("keydown", function (e) {
+      if (overlaySkins && !overlaySkins.classList.contains("hidden")) {
+        if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
+          e.preventDefault();
+          closeSkinsModal();
+        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+          e.preventDefault();
+          selectSkin("eko");
+        } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+          e.preventDefault();
+          selectSkin("classic");
+        }
+        return;
+      }
+
       if (!overlayMap.classList.contains("hidden")) {
         if (e.code === "Escape") {
           closeMap();
@@ -796,6 +817,14 @@
     });
     btnClearMap.addEventListener("click", openMap);
 
+    function openSkinsModal() {
+      if (overlaySkins) overlaySkins.classList.remove("hidden");
+    }
+
+    function closeSkinsModal() {
+      if (overlaySkins) overlaySkins.classList.add("hidden");
+    }
+
     function selectSkin(skinId) {
       var chosen = skinId === "eko" ? "eko" : "classic";
       progress.skin = chosen;
@@ -803,8 +832,19 @@
       saveProgress(progress);
       if (btnSkinClassic) btnSkinClassic.classList.toggle("active", chosen === "classic");
       if (btnSkinEko) btnSkinEko.classList.toggle("active", chosen === "eko");
+      if (skinStatusClassic) skinStatusClassic.textContent = chosen === "classic" ? "✓ Seçili" : "Seç";
+      if (skinStatusEko) skinStatusEko.textContent = chosen === "eko" ? "✓ Seçili" : "Seç";
+      if (btnOpenSkins) btnOpenSkins.textContent = chosen === "eko" ? "🎭 Kostüm: Eko" : "🎭 Kostüm: Tekir";
     }
 
+    if (btnOpenSkins) btnOpenSkins.addEventListener("click", openSkinsModal);
+    if (btnCloseSkins) btnCloseSkins.addEventListener("click", closeSkinsModal);
+    if (btnSkinsDone) btnSkinsDone.addEventListener("click", closeSkinsModal);
+    if (overlaySkins) {
+      overlaySkins.addEventListener("click", function (e) {
+        if (e.target === overlaySkins) closeSkinsModal();
+      });
+    }
     if (btnSkinClassic) {
       btnSkinClassic.addEventListener("click", function () {
         selectSkin("classic");
