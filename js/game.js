@@ -11,7 +11,8 @@
       completedStages: [],
       bankedFish: [],
       secretCompleted: false,
-      totalDeaths: 0
+      totalDeaths: 0,
+      skin: "classic"
     };
     try {
       var raw = localStorage.getItem(SAVE_KEY);
@@ -22,7 +23,8 @@
         completedStages: Array.isArray(parsed.completedStages) ? parsed.completedStages : [],
         bankedFish: Array.isArray(parsed.bankedFish) ? parsed.bankedFish : [],
         secretCompleted: !!parsed.secretCompleted,
-        totalDeaths: typeof parsed.totalDeaths === "number" ? parsed.totalDeaths : 0
+        totalDeaths: typeof parsed.totalDeaths === "number" ? parsed.totalDeaths : 0,
+        skin: parsed.skin === "eko" ? "eko" : "classic"
       };
     } catch (e) {
       return fallback;
@@ -86,6 +88,8 @@
     var mapKeysEl = document.getElementById("map-keys");
     var btnCloseMap = document.getElementById("btn-close-map");
     var btnResetProgress = document.getElementById("btn-reset-progress");
+    var btnSkinClassic = document.getElementById("skin-classic");
+    var btnSkinEko = document.getElementById("skin-eko");
 
     var progress = loadProgress();
     var selectedChapter = Math.min(DR.CHAPTER_COUNT - 1, Math.floor(progress.unlockedStage / DR.STAGES_PER_CHAPTER));
@@ -100,6 +104,7 @@
       paused: true,
       hasStarted: false,
       tick: 0,
+      skin: progress.skin || "classic",
       isCurrentKeyBanked: false,
       isTouchDevice: !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches),
       dpr: 1,
@@ -791,13 +796,34 @@
     });
     btnClearMap.addEventListener("click", openMap);
 
+    function selectSkin(skinId) {
+      var chosen = skinId === "eko" ? "eko" : "classic";
+      progress.skin = chosen;
+      state.skin = chosen;
+      saveProgress(progress);
+      if (btnSkinClassic) btnSkinClassic.classList.toggle("active", chosen === "classic");
+      if (btnSkinEko) btnSkinEko.classList.toggle("active", chosen === "eko");
+    }
+
+    if (btnSkinClassic) {
+      btnSkinClassic.addEventListener("click", function () {
+        selectSkin("classic");
+      });
+    }
+    if (btnSkinEko) {
+      btnSkinEko.addEventListener("click", function () {
+        selectSkin("eko");
+      });
+    }
+
     btnResetProgress.addEventListener("click", function () {
       progress = {
         unlockedStage: 0,
         completedStages: [],
         bankedFish: [],
         secretCompleted: false,
-        totalDeaths: 0
+        totalDeaths: 0,
+        skin: state.skin
       };
       saveProgress(progress);
       state.deaths = 0;
@@ -864,6 +890,7 @@
 
     resizeCanvas();
     updateFullscreenBtn();
+    selectSkin(progress.skin);
     state.level = DR.createLevelState(0);
     state.player = DR.Physics.createPlayer(state.level.spawn);
     updateHud();

@@ -344,11 +344,74 @@ canvas {
   gap: 12px;
 }
 
+.skin-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: #131828;
+  border: 1px solid #2e3958;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.skin-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #8f9bb8;
+  margin-right: 2px;
+}
+
+.skin-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 8px;
+  border: 2px solid #2e3958;
+  background: #1a2138;
+  color: #eef2fb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.skin-option:hover {
+  border-color: #ff9f43;
+}
+
+.skin-option.active {
+  border-color: #ff9f43;
+  background: rgba(255, 159, 67, 0.16);
+  color: #ffd166;
+}
+
+.skin-thumb {
+  width: 30px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 18px;
+  background: #232d4a;
+}
+
+.skin-thumb-eko {
+  background-image: url('../assets/sprites/eko.png');
+  background-size: 400% 200%;
+  background-position: 98% 96%;
+  background-repeat: no-repeat;
+}
+
 .map-chapters {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-  max-height: 58dvh;
+  max-height: 52dvh;
   overflow-y: auto;
   margin-bottom: 12px;
   padding: 2px;
@@ -853,7 +916,7 @@ canvas {
 
   .map-chapters {
     grid-template-columns: repeat(4, 1fr);
-    max-height: 54dvh;
+    max-height: 44dvh;
     gap: 6px;
   }
 

@@ -36,9 +36,15 @@
     var cy = player.y + player.h * 0.5;
 
     if (root.DoorRunner.Particles) {
-      root.DoorRunner.Particles.emitBurst(cx, cy, "#ff9f43", 12, 5.2, 5, 0.18);
-      root.DoorRunner.Particles.emitBurst(cx, cy, "#fff3d6", 8, 4.2, 4, 0.16);
-      root.DoorRunner.Particles.emitBurst(cx, cy, "#ffffff", 4, 3.6, 3.5, 0.2);
+      if (state.skin === "eko") {
+        root.DoorRunner.Particles.emitBurst(cx, cy, "#7c5c3e", 12, 5.2, 5, 0.18);
+        root.DoorRunner.Particles.emitBurst(cx, cy, "#f5efe6", 8, 4.2, 4, 0.16);
+        root.DoorRunner.Particles.emitBurst(cx, cy, "#4a3525", 4, 3.6, 3.5, 0.2);
+      } else {
+        root.DoorRunner.Particles.emitBurst(cx, cy, "#ff9f43", 12, 5.2, 5, 0.18);
+        root.DoorRunner.Particles.emitBurst(cx, cy, "#fff3d6", 8, 4.2, 4, 0.16);
+        root.DoorRunner.Particles.emitBurst(cx, cy, "#ffffff", 4, 3.6, 3.5, 0.2);
+      }
       if (withSplashes) {
         root.DoorRunner.Particles.emitSplashes(cx, cy, 14);
       }

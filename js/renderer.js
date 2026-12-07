@@ -36,6 +36,24 @@
     return a + (b - a) * t;
   }
 
+  var ekoImg = new Image();
+  var ekoLoaded = false;
+  ekoImg.onload = function () {
+    ekoLoaded = true;
+  };
+  ekoImg.src = "assets/sprites/eko.png";
+
+  var EKO_FRAMES = [
+    { x: 20,  y: 85,  w: 241, h: 158 }, // 0: Run 1
+    { x: 268, y: 80,  w: 248, h: 150 }, // 1: Run 2
+    { x: 521, y: 77,  w: 236, h: 166 }, // 2: Run 3
+    { x: 777, y: 66,  w: 216, h: 177 }, // 3: Run 4
+    { x: 28,  y: 381, w: 223, h: 140 }, // 4: Crouch / Land
+    { x: 262, y: 315, w: 239, h: 204 }, // 5: Jump Up
+    { x: 519, y: 291, w: 230, h: 163 }, // 6: Fall / Air Pounce
+    { x: 786, y: 335, w: 193, h: 186 }  // 7: Idle Standing
+  ];
+
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -752,7 +770,26 @@
     }
     ctx.scale(faceDir, 1);
 
-    // Tail
+    if (state.skin === "eko" && ekoLoaded) {
+      var frame;
+      if (!player.grounded) {
+        frame = (player.vy * lvl.gravityDir < -1.5) ? EKO_FRAMES[5] : EKO_FRAMES[6];
+      } else if (Math.abs(player.vx) > 0.35) {
+        frame = EKO_FRAMES[Math.floor(Math.abs(player.runCycle) * 0.65) % 4];
+      } else if (player.scaleY < 0.88) {
+        frame = EKO_FRAMES[4];
+      } else {
+        frame = EKO_FRAMES[7];
+      }
+      var sc = 0.215;
+      var dw = frame.w * sc;
+      var dh = frame.h * sc;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(ekoImg, frame.x, frame.y, frame.w, frame.h, -dw * 0.5, player.h * 0.5 + 1 - dh, dw, dh);
+      ctx.restore();
+    } else {
+      // Tail
     var tailWag = Math.sin(state.tick * 0.16) * 3;
     ctx.strokeStyle = "#e67e22";
     ctx.lineWidth = 3.5;
@@ -934,6 +971,7 @@
     }
 
     ctx.restore();
+    }
 
     // Crisp tilted orbit ring + 3 bright 4-point cartoon stars when controls are inverted!
     if (lvl.invert) {
