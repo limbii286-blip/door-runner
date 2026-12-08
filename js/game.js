@@ -11,8 +11,7 @@
       completedStages: [],
       bankedFish: [],
       secretCompleted: false,
-      totalDeaths: 0,
-      skin: "classic"
+      totalDeaths: 0
     };
     try {
       var raw = localStorage.getItem(SAVE_KEY);
@@ -23,8 +22,7 @@
         completedStages: Array.isArray(parsed.completedStages) ? parsed.completedStages : [],
         bankedFish: Array.isArray(parsed.bankedFish) ? parsed.bankedFish : [],
         secretCompleted: !!parsed.secretCompleted,
-        totalDeaths: typeof parsed.totalDeaths === "number" ? parsed.totalDeaths : 0,
-        skin: parsed.skin === "eko" ? "eko" : "classic"
+        totalDeaths: typeof parsed.totalDeaths === "number" ? parsed.totalDeaths : 0
       };
     } catch (e) {
       return fallback;
@@ -89,15 +87,6 @@
     var btnCloseMap = document.getElementById("btn-close-map");
     var btnResetProgress = document.getElementById("btn-reset-progress");
 
-    var overlaySkins = document.getElementById("overlay-skins");
-    var btnOpenSkins = document.getElementById("btn-open-skins");
-    var btnCloseSkins = document.getElementById("btn-close-skins");
-    var btnSkinsDone = document.getElementById("btn-skins-done");
-    var btnSkinClassic = document.getElementById("skin-classic");
-    var btnSkinEko = document.getElementById("skin-eko");
-    var skinStatusClassic = document.getElementById("skin-status-classic");
-    var skinStatusEko = document.getElementById("skin-status-eko");
-
     var progress = loadProgress();
     var selectedChapter = Math.min(DR.CHAPTER_COUNT - 1, Math.floor(progress.unlockedStage / DR.STAGES_PER_CHAPTER));
     var pendingNextChapterIdx = 0;
@@ -111,7 +100,6 @@
       paused: true,
       hasStarted: false,
       tick: 0,
-      skin: progress.skin || "classic",
       isCurrentKeyBanked: false,
       isTouchDevice: !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches),
       dpr: 1,
@@ -511,20 +499,6 @@
 
     // Keyboard Controls + Any-Key Death Restart + Map Navigation
     window.addEventListener("keydown", function (e) {
-      if (overlaySkins && !overlaySkins.classList.contains("hidden")) {
-        if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
-          e.preventDefault();
-          closeSkinsModal();
-        } else if (e.code === "ArrowRight" || e.code === "KeyD") {
-          e.preventDefault();
-          selectSkin("eko");
-        } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
-          e.preventDefault();
-          selectSkin("classic");
-        }
-        return;
-      }
-
       if (!overlayMap.classList.contains("hidden")) {
         if (e.code === "Escape") {
           closeMap();
@@ -817,53 +791,13 @@
     });
     btnClearMap.addEventListener("click", openMap);
 
-    function openSkinsModal() {
-      if (overlaySkins) overlaySkins.classList.remove("hidden");
-    }
-
-    function closeSkinsModal() {
-      if (overlaySkins) overlaySkins.classList.add("hidden");
-    }
-
-    function selectSkin(skinId) {
-      var chosen = skinId === "eko" ? "eko" : "classic";
-      progress.skin = chosen;
-      state.skin = chosen;
-      saveProgress(progress);
-      if (btnSkinClassic) btnSkinClassic.classList.toggle("active", chosen === "classic");
-      if (btnSkinEko) btnSkinEko.classList.toggle("active", chosen === "eko");
-      if (skinStatusClassic) skinStatusClassic.textContent = chosen === "classic" ? "✓ Seçili" : "Seç";
-      if (skinStatusEko) skinStatusEko.textContent = chosen === "eko" ? "✓ Seçili" : "Seç";
-      if (btnOpenSkins) btnOpenSkins.textContent = chosen === "eko" ? "🎭 Kostüm: Eko" : "🎭 Kostüm: Tekir";
-    }
-
-    if (btnOpenSkins) btnOpenSkins.addEventListener("click", openSkinsModal);
-    if (btnCloseSkins) btnCloseSkins.addEventListener("click", closeSkinsModal);
-    if (btnSkinsDone) btnSkinsDone.addEventListener("click", closeSkinsModal);
-    if (overlaySkins) {
-      overlaySkins.addEventListener("click", function (e) {
-        if (e.target === overlaySkins) closeSkinsModal();
-      });
-    }
-    if (btnSkinClassic) {
-      btnSkinClassic.addEventListener("click", function () {
-        selectSkin("classic");
-      });
-    }
-    if (btnSkinEko) {
-      btnSkinEko.addEventListener("click", function () {
-        selectSkin("eko");
-      });
-    }
-
     btnResetProgress.addEventListener("click", function () {
       progress = {
         unlockedStage: 0,
         completedStages: [],
         bankedFish: [],
         secretCompleted: false,
-        totalDeaths: 0,
-        skin: state.skin
+        totalDeaths: 0
       };
       saveProgress(progress);
       state.deaths = 0;
@@ -930,7 +864,6 @@
 
     resizeCanvas();
     updateFullscreenBtn();
-    selectSkin(progress.skin);
     state.level = DR.createLevelState(0);
     state.player = DR.Physics.createPlayer(state.level.spawn);
     updateHud();

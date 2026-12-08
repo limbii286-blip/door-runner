@@ -344,120 +344,6 @@ canvas {
   gap: 12px;
 }
 
-.map-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-skins-trigger {
-  background: #232d4a;
-  border: 1px solid #ff9f43;
-  color: #ffd166;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background 0.15s, transform 0.1s;
-}
-
-.btn-skins-trigger:hover {
-  background: #2e3b61;
-}
-
-.btn-skins-trigger:active {
-  transform: scale(0.96);
-}
-
-#overlay-skins {
-  z-index: 50;
-}
-
-.skins-card {
-  max-width: 440px;
-  text-align: center;
-}
-
-.skins-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.skin-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 14px 10px;
-  border-radius: 12px;
-  border: 2px solid #2e3958;
-  background: #131828;
-  color: #f1f4fb;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
-}
-
-.skin-card:hover {
-  border-color: #ff9f43;
-  background: #1a2138;
-}
-
-.skin-card.active {
-  border-color: #ff9f43;
-  background: rgba(255, 159, 67, 0.14);
-  box-shadow: 0 0 16px rgba(255, 159, 67, 0.25);
-}
-
-.skin-preview {
-  width: 84px;
-  height: 76px;
-  border-radius: 10px;
-  background: #1d253d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 42px;
-  overflow: hidden;
-}
-
-.skin-preview-eko {
-  background-image: url('../assets/sprites/eko.png');
-  background-size: 410% 210%;
-  background-position: 98% 95%;
-  background-repeat: no-repeat;
-}
-
-.skin-card-title {
-  font-size: 15px;
-  font-weight: 800;
-  color: #eef2fb;
-}
-
-.skin-card-sub {
-  font-size: 11.5px;
-  color: #8f9bb8;
-}
-
-.skin-status {
-  margin-top: 2px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  background: #232d4a;
-  color: #c8d2e6;
-}
-
-.skin-card.active .skin-status {
-  background: #ff9f43;
-  color: #141926;
-}
-
 .map-chapters {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -969,17 +855,6 @@ canvas {
     grid-template-columns: repeat(4, 1fr);
     max-height: 54dvh;
     gap: 6px;
-  }
-
-  .skin-preview {
-    width: 68px;
-    height: 60px;
-    font-size: 34px;
-  }
-
-  .skin-card {
-    padding: 10px 8px;
-    gap: 4px;
   }
 
   .chapter-door {

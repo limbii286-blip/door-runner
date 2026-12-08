@@ -1,6 +1,6 @@
 # Pati Firarda — Door Runner
 
-Sıcak karton kutusuna ulaşmaya çalışan sevimli turuncu bir kedinin, **Level Devil** felsefesiyle tasarlanmış aldatıcı ve zeki tuzaklarla dolu trol platform macerası!
+Sıcak karton kutusuna ulaşmaya çalışan sevimli kedi Eko'nun, **Level Devil** felsefesiyle tasarlanmış aldatıcı ve zeki tuzaklarla dolu trol platform macerası!
 
 ## Özellikler
 - **12 Oda × 5 Sahne + 1 Gizli Final (Toplam 61 Sahne):**
